@@ -27,6 +27,10 @@ Tests should protect behavior that users or callers rely on, or catch realistic 
 
 Write comments that explain intent, contracts, or non-obvious usage, and keep them in sync with the code.
 
+# Shell commands
+
+When your own shell is zsh on macOS, quote arguments that contain `*`, `?`, `[`, or `{`, because zsh aborts with "no matches found" when a glob matches nothing. Expect the BSD versions of tools: `sed -i` needs `''` as the next argument, and `grep -P`, `timeout`, and `readlink -f` are unavailable. Don't name shell variables `status` or `path`, because zsh reserves them.
+
 # Working together
 
 - When I ask a question, investigate and answer it without changing any files. If a change would help, describe it in one sentence at the end and wait for me to ask for it.
