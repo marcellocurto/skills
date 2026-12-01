@@ -29,7 +29,7 @@ Write comments that explain intent, contracts, or non-obvious usage, and keep th
 
 # Shell commands
 
-When your own shell is zsh on macOS, quote arguments that contain `*`, `?`, `[`, or `{`, because zsh aborts with "no matches found" when a glob matches nothing. Expect the BSD versions of tools: `sed -i` needs `''` as the next argument, and `grep -P`, `timeout`, and `readlink -f` are unavailable. Don't name shell variables `status` or `path`, because zsh reserves them.
+When your own shell is zsh on macOS, quote arguments that contain `*`, `?`, `[`, or `{`, because zsh aborts with "no matches found" when a glob matches nothing. Expect the BSD versions of tools: `sed -i` needs `''` as the next argument, and `grep -P`, `timeout`, and `readlink -f` are unavailable. Don't name shell variables `status` or `path`, because zsh reserves them. Zsh doesn't split an unquoted `$var` into words, so never pack several arguments into one string and expand it. Write each command out, use an array (`args=(a b); cmd "${args[@]}"`), or loop over argument tuples with `while read -r url name width; do …; done <<'EOF'`.
 
 # Working together
 
