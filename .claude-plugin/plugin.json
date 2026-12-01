@@ -17,6 +17,7 @@
     "./skills/implement-to-pr",
     "./skills/improve-codebase-architecture",
     "./skills/merge-and-migrate",
+    "./skills/redesign-from-references",
     "./skills/relentless-review",
     "./skills/ship-pr",
     "./skills/tdd",
