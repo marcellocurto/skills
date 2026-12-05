@@ -1,11 +1,11 @@
 ---
 name: design-critique-loop
-description: Improve an existing interface in reviewed rounds, where you change it and three reviewers from different providers score it out of 10 against the user's request and the starting version, with other products' screens as the standard for craft, until every reviewer reaches a target score. Use when the user asks for judged, scored, or critiqued design iterations, a design council or panel, or to keep improving a UI until reviewers rate it 9 or 10 out of 10.
+description: Improve an existing interface in reviewed rounds, where you change it and three reviewers from different providers score it out of 10 against the user's request and the starting version, until every reviewer reaches a target score. Use when the user asks for judged, scored, or critiqued design iterations, a design council or panel, or to keep improving a UI until reviewers rate it 9 or 10 out of 10.
 ---
 
 # Design Critique Loop
 
-Improve one interface in rounds. Each round, three reviewers read the user's request, compare the interface before and now, measure its craft against reference screens, score it out of 10, and list what holds it back. You fix what you agree with and request a new review, until every reviewer reaches the target.
+Improve one interface in rounds. Each round, three reviewers read the user's request, compare the interface before and now, score it out of 10, and list what holds it back. You fix what you agree with and request a new review, until every reviewer reaches the target.
 
 The loop improves a design whose direction is settled. If the user wants to choose between directions first, show them and start the loop on the one they pick.
 
@@ -46,8 +46,6 @@ Capture the same set every round, at the same sizes and file names:
 
 The set captured before any change goes into `round-0/shots/`. It is **Before**, and reviewers see it every round. Later sets go into `round-<n>/shots/`. Look at every image: a blank, half-loaded, or clipped capture wastes the round.
 
-**References** are screenshots of two or three screens from other products that show the craft to reach: those the user pointed to, or those the design was drawn from. Save them in `references/`. They rarely do the target's job, so reviewers don't score them. A reviewer names where the design's craft falls short of one, as a finding. Without any, reviewers have no outside standard for craft, so say so in the report.
-
 ## Reviewers
 
 Use Claude Opus 5.5, GPT-6.2 Sol, and Grok 4.7, one per provider and each at high effort, unless the user names others. In T3 Code, start each with `delegate_task` and role `review`; elsewhere, use the harness's subagent tool. If a reviewer's model or provider is unavailable, tell the user and ask how to continue; never substitute one.
@@ -87,7 +85,6 @@ Rounds: 3 · Target: 9
 
 Before shows the last round's score. Then list:
 
-- the references the reviewers used, or that there were none;
 - each round's commit with the one thing it changed;
 - every visible change to the target and where it is, and anything now behind a control;
 - the findings you declined and why;

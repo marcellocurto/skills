@@ -3,7 +3,7 @@
 Send the text below the line word for word, with each `{{FIELD}}` filled in:
 
 - `{{REQUEST}}`, `{{TARGET}}`, and `{{PURPOSE}}`: those sections of `request.md`, unchanged.
-- `{{BEFORE}}`, `{{CURRENT}}`, and `{{REFERENCES}}`: each set's screenshot paths, with the product named beside each reference. Without references, write `None`.
+- `{{BEFORE}}` and `{{CURRENT}}`: each set's screenshot paths.
 - `{{CHANGE}}`: `git diff <starting commit> <round's commit>`, or for an HTML mock-up the paths of the Before and current draft files.
 - `{{EARLIER}}`: the earlier rounds' findings that were fixed, and those declined with the reason for each. In round 1, write `None`.
 
@@ -35,10 +35,6 @@ Current, the version under review:
 
 {{CURRENT}}
 
-References, screens from other products that show the standard of craft to reach. They do a different job from the target, so don't score them, and don't ask for their content, branding, or features to be copied:
-
-{{REFERENCES}}
-
 The change:
 
 {{CHANGE}}
@@ -56,7 +52,7 @@ Go through the Current screenshots as the person under Purpose, doing what they 
 1. **The request.** Does Current do what the user asked for, in the target they named? Quote the part of the request a finding fails.
 2. **Nothing lost.** Anything Before showed or offered that Current no longer has, and any change outside the target, is a must-fix finding unless the request asked for it. A closed panel can hide a loss, so read the change when Current tucks something away.
 3. **Real data.** Does the design still work with the amounts of data given under Purpose? Look at the screenshots that show the most data, and at the change. A layout that only works for the sample's amounts is a must-fix finding.
-4. **Craft.** Hierarchy and where attention goes, layout and spacing, typography, colour and contrast, and consistency and finish of the controls. Hold Current to the craft of the references: where it is visibly below one, list a finding that names the reference and what it does better.
+4. **Craft.** Hierarchy and where attention goes, layout and spacing, typography, colour and contrast, and consistency and finish of the controls.
 
 Report only what you can point to in a screenshot or the change, and skip advice that would fit any interface. Give each finding a severity:
 
