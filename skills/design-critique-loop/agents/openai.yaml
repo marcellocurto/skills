@@ -1,3 +1,3 @@
 interface:
   display_name: "Design Critique Loop"
-  short_description: "Improve a UI in scored review rounds until reviewers reach the target"
+  short_description: "Redesign a UI in rounds judged by three reviewers until they rate it at the target"
