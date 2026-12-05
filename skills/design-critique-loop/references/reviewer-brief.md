@@ -35,7 +35,7 @@ Current, the version under review:
 
 {{CURRENT}}
 
-References, screens from other products that show the standard of design to reach. Their content, branding, and features are not to be copied:
+References, screens from other products that show the standard of craft to reach. They do a different job from the target, so don't score them, and don't ask for their content, branding, or features to be copied:
 
 {{REFERENCES}}
 
@@ -56,7 +56,7 @@ Go through the Current screenshots as the person under Purpose, doing what they 
 1. **The request.** Does Current do what the user asked for, in the target they named? Quote the part of the request a finding fails.
 2. **Nothing lost.** Anything Before showed or offered that Current no longer has, and any change outside the target, is a must-fix finding unless the request asked for it. A closed panel can hide a loss, so read the change when Current tucks something away.
 3. **Real data.** Does the design still work with the amounts of data given under Purpose? Look at the screenshots that show the most data, and at the change. A layout that only works for the sample's amounts is a must-fix finding.
-4. **Craft.** Hierarchy and where attention goes, layout and spacing, typography, colour and contrast, and consistency and finish of the controls.
+4. **Craft.** Hierarchy and where attention goes, layout and spacing, typography, colour and contrast, and consistency and finish of the controls. Hold Current to the craft of the references: where it is visibly below one, list a finding that names the reference and what it does better.
 
 Report only what you can point to in a screenshot or the change, and skip advice that would fit any interface. Give each finding a severity:
 
@@ -66,7 +66,7 @@ Report only what you can point to in a screenshot or the change, and skip advice
 
 ## Score
 
-Score Before, Current, and each reference out of 10 on one scale, where 10 means you would ship it unchanged in a carefully designed professional product of this kind. Score what is on screen: a design earns no points for having improved or for having fixed earlier findings.
+Score Before and Current out of 10 on one scale, where 10 means you would ship it unchanged in a carefully designed professional product of this kind. Score what is on screen: a design earns no points for having improved or for having fixed earlier findings.
 
 Every point below 10 for Current must come from a must-fix or should-fix finding you list. With none, Current is a 10; don't hold points back out of caution. A must-fix finding keeps Current at 6 or below.
 
@@ -76,7 +76,6 @@ Every point below 10 for Current must come from a must-fix or should-fix finding
 Scores:
 Before: N/10
 Current: N/10
-<reference name>: N/10
 
 Current by category:
 Does what was asked: N/10
@@ -92,4 +91,4 @@ Earlier findings:
 - Fixed, not fixed, or still disagree, for each one listed under Earlier rounds, with one sentence.
 ```
 
-Write `Findings: none` when you have none, and leave out the reference and earlier-findings lines when the brief lists none.
+Write `Findings: none` when you have none, and leave out the earlier-findings lines when the brief lists none.
