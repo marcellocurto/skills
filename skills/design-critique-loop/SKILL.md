@@ -1,11 +1,11 @@
 ---
 name: design-critique-loop
-description: Improve an existing interface in reviewed rounds, where you change it and three reviewers from different providers score it out of 10 against the user's request, the starting version, and reference screens, until every reviewer reaches a target score. Use when the user asks for judged, scored, or critiqued design iterations, a design council or panel, or to keep improving a UI until reviewers rate it 9 or 10 out of 10.
+description: Improve an existing interface in reviewed rounds, where you change it and three reviewers from different providers score it out of 10 against the user's request and the starting version, until every reviewer reaches a target score. Use when the user asks for judged, scored, or critiqued design iterations, a design council or panel, or to keep improving a UI until reviewers rate it 9 or 10 out of 10.
 ---
 
 # Design Critique Loop
 
-Improve one interface in rounds. Each round, three reviewers read the user's request, compare the interface before and now with reference screens, score it out of 10, and list what holds it back. You fix what you agree with and request a new review, until every reviewer reaches the target.
+Improve one interface in rounds. Each round, three reviewers read the user's request, compare the interface before and now, score it out of 10, and list what holds it back. You fix what you agree with and request a new review, until every reviewer reaches the target.
 
 The loop improves a design whose direction is settled. If the user wants to choose between directions first, show them and start the loop on the one they pick.
 
@@ -46,8 +46,6 @@ Capture the same set every round, at the same sizes and file names:
 
 The set captured before any change goes into `round-0/shots/`. It is **Before**, and reviewers see it every round. Later sets go into `round-<n>/shots/`. Look at every image: a blank, half-loaded, or clipped capture wastes the round.
 
-**References** are screenshots of two or three screens from other products that set the standard to reach: those the user pointed to, or those the design was drawn from. Save them in `references/`. Reviewers without any score generously, so say in the report when the scores had no outside reference.
-
 ## Reviewers
 
 Use Claude Opus 5.5, GPT-6.2 Sol, and Grok 4.7, one per provider and each at high effort, unless the user names others. In T3 Code, start each with `delegate_task` and role `review`; elsewhere, use the harness's subagent tool. If a reviewer's model or provider is unavailable, tell the user and ask how to continue; never substitute one.
@@ -61,11 +59,11 @@ Every review is a new agent given [references/reviewer-brief.md](references/revi
 3. **Review.** Start the three reviewers together and save each reply to `round-<n>/reviews/<reviewer>.md`. Restart a reviewer once if it fails or gives no score; if that fails too, record `no score`. Read reviews as they arrive, but don't edit files while a reviewer is still reading the checkout.
 4. **Decide.** Check each finding against the screenshots and the code. Accept those you agree with, must-fix findings first, then those in the lowest-scoring category. Decline those you disagree with or whose fix would break the scope rules, and write each reason in `round-<n>/notes.md`. The next round's reviewers get the accepted and declined findings with the reasons, so they check the fixes and contest a reason instead of repeating the finding. If a round scored lower than the one before, revert its commit and try a different change.
 
-Before and the references never change, so neither should their scores. When a reviewer scores them more than a point away from the previous round, shift that reviewer's score for the current version by the same amount before comparing rounds.
+Before never changes, so neither should its score. When a reviewer scores it more than a point away from the previous round, shift that reviewer's score for the current version by the same amount before comparing rounds.
 
 ## When to stop
 
-The target is 9 unless the user names one. Stop when every reviewer scores the current version at or above the target and each reference, and none lists a must-fix finding. Don't keep changing the design for a higher score.
+The target is 9 unless the user names one. Stop when every reviewer scores the current version at or above the target, and none lists a must-fix finding. Don't keep changing the design for a higher score.
 
 Rounds have no limit unless the user sets one. Stop and ask the user when three rounds in a row fail to raise the lowest score, or the remaining findings can only be fixed outside the scope rules. Say what the reviewers still object to and what you would try next: at that point the design needs the user's taste.
 
@@ -78,14 +76,14 @@ Deliver the best-scoring round, reverting later ones if needed, and run the repo
 
 Rounds: 3 · Target: 9
 
-| Reviewer | Before | Round 1 | Round 2 | Round 3 | Best reference |
-| --- | --- | --- | --- | --- | --- |
-| Opus 5.5 | 4 | 7 | 8.5 | 9 | 9 |
-| GPT-6.2 Sol | 5 | 7.5 | 9 | 9.5 | 9 |
-| Grok 4.7 | 4 | no score | 8 | 9 | 8.5 |
+| Reviewer | Before | Round 1 | Round 2 | Round 3 |
+| --- | --- | --- | --- | --- |
+| Opus 5.5 | 4 | 7 | 8.5 | 9 |
+| GPT-6.2 Sol | 5 | 7.5 | 9 | 9.5 |
+| Grok 4.7 | 4 | no score | 8 | 9 |
 ```
 
-Before and Best reference show the last round's scores. Then list:
+Before shows the last round's score. Then list:
 
 - each round's commit with the one thing it changed;
 - every visible change to the target and where it is, and anything now behind a control;

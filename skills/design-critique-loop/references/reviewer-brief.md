@@ -3,7 +3,7 @@
 Send the text below the line word for word, with each `{{FIELD}}` filled in:
 
 - `{{REQUEST}}`, `{{TARGET}}`, and `{{PURPOSE}}`: those sections of `request.md`, unchanged.
-- `{{BEFORE}}`, `{{CURRENT}}`, and `{{REFERENCES}}`: each set's screenshot paths, with the product named beside each reference. Without references, write `None`.
+- `{{BEFORE}}` and `{{CURRENT}}`: each set's screenshot paths.
 - `{{CHANGE}}`: `git diff <starting commit> <round's commit>`, or for an HTML mock-up the paths of the Before and current draft files.
 - `{{EARLIER}}`: the earlier rounds' findings that were fixed, and those declined with the reason for each. In round 1, write `None`.
 
@@ -35,10 +35,6 @@ Current, the version under review:
 
 {{CURRENT}}
 
-References, screens from other products that show the standard of design to reach. Their content, branding, and features are not to be copied:
-
-{{REFERENCES}}
-
 The change:
 
 {{CHANGE}}
@@ -66,7 +62,7 @@ Report only what you can point to in a screenshot or the change, and skip advice
 
 ## Score
 
-Score Before, Current, and each reference out of 10 on one scale, where 10 means you would ship it unchanged in a carefully designed professional product of this kind. Score what is on screen: a design earns no points for having improved or for having fixed earlier findings.
+Score Before and Current out of 10 on one scale, where 10 means you would ship it unchanged in a carefully designed professional product of this kind. Score what is on screen: a design earns no points for having improved or for having fixed earlier findings.
 
 Every point below 10 for Current must come from a must-fix or should-fix finding you list. With none, Current is a 10; don't hold points back out of caution. A must-fix finding keeps Current at 6 or below.
 
@@ -76,7 +72,6 @@ Every point below 10 for Current must come from a must-fix or should-fix finding
 Scores:
 Before: N/10
 Current: N/10
-<reference name>: N/10
 
 Current by category:
 Does what was asked: N/10
@@ -92,4 +87,4 @@ Earlier findings:
 - Fixed, not fixed, or still disagree, for each one listed under Earlier rounds, with one sentence.
 ```
 
-Write `Findings: none` when you have none, and leave out the reference and earlier-findings lines when the brief lists none.
+Write `Findings: none` when you have none, and leave out the earlier-findings lines when the brief lists none.
