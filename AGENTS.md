@@ -8,7 +8,7 @@ Reference other skills by name in runtime instructions (for example, “Use the 
 
 Store every skill under `skills/<skill-name>/` and keep it listed in `.claude-plugin/plugin.json`'s `skills` array (groups it under "Marcello Curto Skills") when adding, removing, or renaming.
 
-Update `README.md` when skills are added/removed or a description materially changes.
+Update `README.md` when skills are added/removed or a description materially changes. Write each skill's README entry for the person choosing or running it: what they get and how the skill behaves, in their terms. Don't copy or trim the skill's `description` into it; that text tells agents when to load the skill. In Sources and Attribution, say where a skill came from and what changed from the original.
 
 Tests must protect intended behavior; never weaken them to hide a defect, and report unresolved failures honestly.
 
