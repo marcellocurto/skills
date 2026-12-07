@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Choose the visual direction, typography, layout, and interface copy for UI work. Use when building new UI or reshaping an existing one.
+description: Guidance for distinctive, intentional visual design. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults. Use when building new UI or reshaping an existing one.
 license: Complete terms in LICENSE.txt
 ---
 
@@ -11,8 +11,6 @@ Approach this as the design lead at a design studio known for giving every clien
 ## Ground your designs in the subject matter
 
 If the brief does not identify what the product or subject matter is, identify it yourself before designing, and confirm with the client. You can come up with one concrete subject, the design's audience, and the design's primary job, as a proposal. If there's any information in your memory about the client's preferences or context about what they're building, use that as a hint. The subject's industry, subject matter, materials, and vernacular are where distinctive visual choices come from — a design for a toy for girls aged 8–11 will be very aesthetically different from a dashboard for financial analysts. Build with the brief's real content and subject matter throughout.
-
-When the product already has a design system or brand, build inside it: its tokens, components, and voice are part of the brief. Break from it only when the brief explicitly asks for a new direction; then treat the existing design as context to improve on, not a constraint.
 
 ## Design principles
 
@@ -46,7 +44,7 @@ For calibration, AI-generated design right now clusters around some traits:
 
 All traits are legitimate for some briefs, but they are defaults rather than choices, and they appear regardless of subject. Where the brief pins down a visual direction, follow it exactly — the brief's own words always win, including when it asks for one of these looks. Where it leaves an axis free, don't spend that freedom on one of these defaults. As with a hired human designer, there's often a careful balance between doing what you're good at and taking each project as a chance to experiment and learn.
 
-Plan before building. First, brainstorm a short design plan based on the client's design brief: create a compact token system with color, type, layout, and principles.
+Work in two passes. First, brainstorm a short design plan based on the client's design brief: create a compact token system with color, type, layout, and principles.
 - Color: describe the core base palette as 4–6 named hex values.
 - Type: the typefaces and their roles.
 - Layout: a layout concept, using one-sentence prose descriptions and ASCII wireframes to ideate and compare. Include alignment guidance; should the content be left aligned, center aligned, justified?
@@ -54,29 +52,11 @@ Plan before building. First, brainstorm a short design plan based on the client'
 
 Then review that plan against the brief before building: if any part of it reads like the generic default you would produce for any similar page (work through a similar prompt to see if you arrive somewhere similar) rather than a choice made for this specific brief — revise that part, say what you changed and why. Only after you've confirmed the relative uniqueness of your design plan should you start to write the code, following the revised plan.
 
+When writing the code, be careful of structuring your CSS selector specificities. It's easy to generate CSS classes that cancel each other out (especially with a type-based selector like .section and an element-based selector like .cta). This can happen often with padding/margin between sections.
+
 ## Restraint and self-critique
 
-Spend your boldness in one place. Let one element be the memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: web pages and apps responsive down to mobile, visible keyboard focus, reduced motion respected, visually accessible, harmonious color palettes. Critique your own work as you build, taking screenshots to review if your environment supports it — a picture is worth 1000 tokens. Consider Chanel's advice: before leaving the house, take a look in the mirror and remove one accessory. Human creatives have memory and always try to do something new, so if you have a space to quickly jot down notes about what you've tried, it can help you in future passes.
-
-## Drafts
-
-When you make drafts, build each one as its own HTML file in `.tmp/drafts/<topic>/`. Screenshot every draft with Playwright's built-in command, at desktop size by default:
-
-```sh
-./node_modules/.bin/playwright-core screenshot --viewport-size=1440,900 --wait-for-timeout=1500 "file://$PWD/<draft>.html" <draft>-desktop.png
-```
-
-Add a mobile screenshot only when the draft is a web page or web app that people will use on a phone:
-
-```sh
-./node_modules/.bin/playwright-core screenshot --viewport-size=390,844 --wait-for-timeout=1500 "file://$PWD/<draft>.html" <draft>-mobile.png
-```
-
-When the draft has a fixed size of its own, such as a slide, poster, social image, or desktop app window, take a single screenshot with the viewport set to that size instead. Take no other sizes.
-
-If `node_modules/.bin/playwright-core` is missing, run `bunx playwright-core@<version> screenshot` with the version from the lockfile. Don't capture or record animations; the user opens the file to see them.
-
-In the reply, give each draft a short description, a link to its HTML file by absolute path, and its screenshots embedded by absolute path. Don't build anything else to present the drafts, such as a gallery, a wrapper page, or a page that switches between them; put the effort into the drafts themselves.
+Spend your boldness in one place. Let one element be the memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected, visually accessible, harmonious color palettes. Critique your own work as you build, taking screenshots to review if your environment supports it — a picture is worth 1000 tokens. Consider Chanel's advice: before leaving the house, take a look in the mirror and remove one accessory. Human creatives have memory and always try to do something new, so if you have a space to quickly jot down notes about what you've tried, it can help you in future passes.
 
 ## More on writing in design
 
