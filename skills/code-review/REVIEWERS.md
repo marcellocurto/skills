@@ -1,6 +1,6 @@
 # Reviewers
 
-These are the instructions for the reviewers that [SKILL.md](SKILL.md) starts: the ones **Lenses** lists for a review, one for a fix check, and the ones the **Verifier** section calls for. Run them all on Sonnet or GPT Sol, whichever the host offers, at high reasoning effort, unless the user asks for another model or effort; the session's own model is for implementing. Set the model and the effort on each agent as you start it, fix checks and verifiers included, because without them a host runs the agent on the session's model, or at a lower effort than the session's. Choose each agent type to suit its lenses.
+These are the instructions for the reviewers that [SKILL.md](SKILL.md) starts: the ones **Lenses** lists for a review, one for a fix check, and the ones the **Verifier** section calls for. Run them all on Claude Opus at high reasoning effort, unless the user asks for another model or effort. Never substitute GPT Sol, Sonnet, or another model: when the session runs on another provider, start them on Opus through the host's cross-provider delegation, and when the host can't run Opus at all, stop and tell the user instead of reviewing on a different model. Set the model and the effort on each agent as you start it, fix checks and verifiers included, because without them a host runs the agent on the session's model, or at a lower effort than the session's. Choose each agent type to suit its lenses.
 
 ## What every reviewer gets
 
