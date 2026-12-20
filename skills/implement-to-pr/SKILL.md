@@ -1,22 +1,36 @@
 ---
 name: implement-to-pr
-description: Implement a GitHub issue or the work agreed in the conversation, check it, and open a pull request that is ready for review. Use when the user asks to implement, build, or fix something and open a PR for it, or when another skill runs it. To also review the PR and settle its comments, use `ship-pr`.
+description: Implement and validate a change, then open a ready-for-review pull request or hand the work back for local review. Use when the user asks to implement an issue or agreed change and open a PR, or when another skill runs it. For independent review and CI follow-up, use `ship-pr`.
 ---
 
 # Implement to PR
 
+By default, build, validate, and publish. When the user or calling skill asks you to **stop before publishing**, don't commit, push, or create or update a PR.
+
 While you work, leave problems outside the scope unfixed. Name a committed credential only by its file and line, never copying its value. When you start helper agents, ask each to also return the real problems it came across outside its task, with the file and line, who runs into each and when, what goes wrong and how badly, the fix with its size, and its evidence, following the same credential rule and without searching for more. Check every problem a helper agent returns against the code before you report it.
 
-1. Work out what to build. If you were given a GitHub issue, read it and its comments with `gh issue view <number> --comments`. Otherwise, build what we agreed on in this conversation. Don't add anything beyond that.
-2. If you're on the main branch, create a new branch with a short name that describes the work. Leave unrelated local changes alone.
-3. Build it the way the rest of the codebase does things, and follow the repository's instructions. Add or update tests where the change creates or alters behavior that users or callers rely on. When removing behavior, remove its tests rather than asserting its absence. Read the project's ADRs that cover the code you change. If your change makes one false, update it in the same change, using the `domain-modeling` skill when available. Rewrite the ADR to state what the system now does, or delete it and fix the links to it when its decision no longer holds. Never mark it superseded unless the project documents a different way to revise ADRs. While you build, keep checks narrow: lint and format only the files you changed, and run only the tests you wrote or that cover the code you changed. Save the full suites for step 4.
-4. Run the repository's full checks (formatting, linting, type checks, tests, and build) and read through the whole diff. If something fails, fix it using the same narrow checks, then run the full checks again. The work is done when everything the issue or conversation asked for works and every check passes, except a check that already fails on the base branch or can't run here. Before deciding that a check is one of those, read the **Verify** step of the `create-pull-request` skill and follow it, including how to confirm a base-branch failure and the rule against installing system-level software without asking. Don't work around those checks; note them for step 6 and the final response.
-5. Check each changed flow end to end, the way the person or program that relies on it would use it: run the command, call the endpoint, or drive the interface in a browser, starting the app with the project's own commands. Passing tests don't replace this check. Record the scenario, the result you expected, the result you saw, and the command or interaction that showed it, and keep screenshots of interface changes. Compare interface changes with the project's design guidance, such as its design system or style guide. Without one, use the `frontend-design` skill when available, or otherwise compare them with the screens around them. If a flow fails, fix it, then run step 4's checks and this check again, so the record shows the final code. Note a flow that can't run here the way step 4 notes a check that can't. Skip this step only when the change has nothing a person or program can run, such as documentation or agent instructions, and say so.
-6. Open the pull request with the `create-pull-request` skill, which commits, pushes, and writes the title and description. Give it the issue or agreed request, the decisions and rejected alternatives behind the change, and the results from steps 4 and 5, including each check that didn't run and why. When it opens or updates the PR, hold back its report; the final response below replaces it. When it stops without one, tell the user why and what's needed instead.
+## Build
 
-If anything does not work as expected, don't hesitate to ask questions so we can get it working right. That includes an unclear request, a check that fails for a reason you can't find, and code that doesn't behave the way the issue assumes. Ask instead of guessing or working around the problem.
+Follow **Choose the target** in the `create-pull-request` skill. Leave unrelated local changes alone. Read the issue and its comments in the issue's repository, or use the work agreed in the conversation. Don't add anything beyond that.
 
-Never merge. When you're done, reply with the final response described below.
+Follow the target project's contribution instructions, including any required changeset. Add or update tests where the change creates or alters behavior that users or callers rely on. When removing behavior, remove its tests rather than asserting its absence. Read the project's ADRs that cover the code you change. If your change makes one false, update it in the same change, using the `domain-modeling` skill when available. Rewrite the ADR to state what the system now does, or delete it and fix the links to it when its decision no longer holds. Never mark it superseded unless the project documents a different way to revise ADRs.
+
+While you build, lint and format only the files you changed, and run only the tests you wrote or that cover the code you changed.
+
+## Validate
+
+Read through the whole diff and run the checks the project prescribes for this change. Unless it specifies a narrower set, run the full formatting, lint, type, test, and build checks. Follow **Verify** in the `create-pull-request` skill for checks that already fail on the base branch or can't run here. Record those exceptions. Fix other failures using narrow checks, then repeat validation.
+
+Check each changed flow end to end, the way the person or program that relies on it would use it. Run the command, call the endpoint, or drive the interface in a browser, starting the app with the project's own commands. Passing tests don't replace this check. Record the scenario, the result you expected, the result you saw, and the command or interaction that showed it, and keep screenshots of interface changes. Compare interface changes with the project's design guidance, such as its design system or style guide. Without one, use the `frontend-design` skill when available, or otherwise compare them with the screens around them. If a flow fails, fix it and repeat validation on the final code. Record a flow that can't run here like an unavailable check. Skip this step only when the change has nothing a person or program can run, such as documentation or agent instructions, and say so.
+
+## Hand off or publish
+
+Proceed only when the agreed work is complete and validation passes apart from the recorded exceptions. Keep the target and head repositories and branches, issue or agreed request, in-scope changes, decisions and rejected alternatives, and validation results, including what didn't run and why.
+
+- **Stop before publishing:** Return that information and the items for the final response to the caller. If working directly for the user, report what's ready on the local branch in place of a PR link. End here.
+- **Publish:** Give that information to the `create-pull-request` skill to commit, push, and open or update the PR. If it stops, report why and what's needed. Otherwise use the final response below in place of its report.
+
+Ask when the request is unclear, a failure remains unexplained, or the code contradicts an assumption the issue relies on. Never merge.
 
 ## Final response
 

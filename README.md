@@ -26,10 +26,10 @@ Skills for planning, building, reviewing, and improving software. You can run an
 - **[`to-tickets`](skills/to-tickets/SKILL.md)**: Turn approved work into well-scoped GitHub issues after checking for duplicates.
 - **[`triage`](skills/triage/SKILL.md)**: Assess one GitHub issue for implementation readiness, ask only the questions that block it, and update it after approval.
 - **[`valid-issue`](skills/valid-issue/SKILL.md)**: Quickly judge whether one GitHub issue is valid, still relevant, aligned with the project, and worth implementing.
-- **[`implement-to-pr`](skills/implement-to-pr/SKILL.md)**: Implement a GitHub issue or the work agreed in the conversation, run the repository's checks, and open a pull request that is ready for review.
-- **[`ship-pr`](skills/ship-pr/SKILL.md)**: Implement an issue or agreed work as a pull request, then run `babysit-pr` to review it with independent agents, settle every comment, and check each round of fixes before it is pushed.
-- **[`create-pull-request`](skills/create-pull-request/SKILL.md)**: Open a ready-for-review GitHub pull request for finished local changes, committing and pushing when needed. `implement-to-pr` runs it to publish its work.
-- **[`babysit-pr`](skills/babysit-pr/SKILL.md)**: Review a pull request with `code-review` when it has no review yet, settle its open comments from reviewers and people and its failing CI checks, and check each round of fixes with an independent reviewer before pushing, until every thread is answered and the required checks pass, or something needs you. It fixes what meets a fix bar, settles the rest by reply, and stops pushing once late rounds find nothing that matters.
+- **[`implement-to-pr`](skills/implement-to-pr/SKILL.md)**: Build the change, check it, and open a PR ready for review. Ask it to stop before publishing to leave the checked changes uncommitted for local review.
+- **[`ship-pr`](skills/ship-pr/SKILL.md)**: Get an independent review of the entire change before the first push. The agent fixes findings locally, repeats the review, opens the PR, and fixes CI failures the change caused. You get draft replies to maintainers in chat. You can [opt into published reviews](#published-reviews) for a project or a single PR.
+- **[`create-pull-request`](skills/create-pull-request/SKILL.md)**: Publish finished work as a ready-for-review PR, committing and pushing when needed. The title and description follow the target project's contribution guidelines and PR template.
+- **[`babysit-pr`](skills/babysit-pr/SKILL.md)**: Keep the review record on an open PR. The agent posts independent reviews, replies to comments, resolves threads, and handles failing checks. It checks each batch of fixes before pushing and stops when the PR is settled or it needs your input.
 - **[`pr-audit`](skills/pr-audit/SKILL.md)**: Audit a whole PR for merge readiness across correctness, maintainability and complexity, and test quality, using `code-review`, then post one actionable comment.
 - **[`audit-code-complexity`](skills/audit-code-complexity/SKILL.md)**: Find needless complexity in code and get simpler designs that keep its behavior.
 - **[`blast-radius-audit`](skills/blast-radius-audit/SKILL.md)**: Find what a code change could break beyond the files it touches, across callers, data, timing, and runtime wiring.
@@ -37,7 +37,7 @@ Skills for planning, building, reviewing, and improving software. You can run an
 - **[`relentless-review`](skills/relentless-review/SKILL.md)**: Challenge an existing proposal or result to find its material risks and a better path.
 - **[`vercel-composition-patterns`](skills/vercel-composition-patterns/SKILL.md)**: Apply Vercel's React composition patterns when designing or refactoring component interfaces.
 - **[`vercel-react-best-practices`](skills/vercel-react-best-practices/SKILL.md)**: Apply Vercel's React and Next.js performance guidance while writing or reviewing application code.
-- **[`code-review`](skills/code-review/SKILL.md)**: Review a specific diff, pull request, or commit range with independent reviewers for correctness, security, maintainability, and repository rules, and check each finding against the code. `babysit-pr` runs it for first reviews and for checking fixes. Whole-codebase and current-state subsystem audits fall outside this skill.
+- **[`code-review`](skills/code-review/SKILL.md)**: Get independent findings on a local diff, pull request, or commit range. Reviewers check correctness, security, maintainability, and repository rules, then verify findings against the code. The review leaves your files and GitHub conversations untouched.
 - **[`frontend-design`](skills/frontend-design/SKILL.md)**: Get UI with a distinct point of view instead of a templated look. The agent plans a palette, type, and layout for your subject, checks the plan against common AI-generated styles, and builds the UI itself. This is Anthropic's skill as published.
 - **[`design-draft`](skills/design-draft/SKILL.md)**: See design options before anything is built. The agent designs each draft with `frontend-design` as its own HTML file, leaves your app's code untouched, and replies with a screenshot and link for each. Drafts for an existing product stay in its design system unless you ask for a new direction.
 - **[`redesign-from-references`](skills/redesign-from-references/SKILL.md)**: Redesign an existing screen, section, or component from how real apps on Mobbin handle the same job, inside the product's own design system, with the screens behind every change cited. Fixes chosen problems or shows up to three directions to pick from.
@@ -48,6 +48,14 @@ Skills for planning, building, reviewing, and improving software. You can run an
 - **[`grill-with-docs`](skills/grill-with-docs/SKILL.md)**: Stress-test a plan through questions while recording the resulting domain terms and lasting architectural decisions in the project's docs.
 - **[`tdd`](skills/tdd/SKILL.md)**: Build features and bug fixes test-first. Agents load it before implementing behavior that users or callers rely on, even when the request does not mention tests. Not for removals, behavior-preserving refactors, design exploration, prototypes, styling, copy, configuration that leaves relied-on behavior unchanged, or data cleanup.
 - **[`wizard`](skills/wizard/SKILL.md)**: Create an interactive Bash wizard for setup steps that only a person can complete, such as credentials, dashboards, or cutovers.
+
+## Published reviews
+
+`ship-pr` keeps reviews local by default in both public and private repositories. You can ask it to build and babysit a single PR. For a project-wide review record on GitHub, use this line in the project's `AGENTS.md`.
+
+> When running `ship-pr`, publish independent reviews on the PR and run `babysit-pr` to settle feedback.
+
+With that instruction, `ship-pr` opens the PR after validation and runs the first independent review there. Your request for a particular PR takes precedence over the project setting.
 
 ## Sources and Attribution
 
