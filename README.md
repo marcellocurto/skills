@@ -27,7 +27,7 @@ Skills for planning, building, reviewing, and improving software. You can run an
 - **[`triage`](skills/triage/SKILL.md)**: Assess one GitHub issue for implementation readiness, ask only the questions that block it, and update it after approval.
 - **[`valid-issue`](skills/valid-issue/SKILL.md)**: Quickly judge whether one GitHub issue is valid, still relevant, aligned with the project, and worth implementing.
 - **[`implement-to-pr`](skills/implement-to-pr/SKILL.md)**: Build the change, check it, and open a PR ready for review. Ask it to stop before publishing to leave the checked changes uncommitted for local review.
-- **[`ship-pr`](skills/ship-pr/SKILL.md)**: Get an independent review of the entire change before the first push. The agent fixes findings locally, repeats the review, opens the PR, and fixes CI failures the change caused. You get draft replies to maintainers in chat. You can [opt into published reviews](#published-reviews) for a project or a single PR.
+- **[`ship-pr`](skills/ship-pr/SKILL.md)**: Implement an issue or agreed work as a pull request, then run `babysit-pr` to review it with independent agents, settle every comment, and check each round of fixes before it is pushed.
 - **[`create-pull-request`](skills/create-pull-request/SKILL.md)**: Publish finished work as a ready-for-review PR, committing and pushing when needed. The title and description follow the target project's contribution guidelines and PR template.
 - **[`babysit-pr`](skills/babysit-pr/SKILL.md)**: Keep the review record on an open PR. The agent posts independent reviews, replies to comments, resolves threads, and handles failing checks. It checks each batch of fixes before pushing and stops when the PR is settled or it needs your input.
 - **[`pr-audit`](skills/pr-audit/SKILL.md)**: Audit a whole PR for merge readiness across correctness, maintainability and complexity, and test quality, using `code-review`, then post one actionable comment.
@@ -48,14 +48,6 @@ Skills for planning, building, reviewing, and improving software. You can run an
 - **[`grill-with-docs`](skills/grill-with-docs/SKILL.md)**: Stress-test a plan through questions while recording the resulting domain terms and lasting architectural decisions in the project's docs.
 - **[`tdd`](skills/tdd/SKILL.md)**: Build features and bug fixes test-first. Agents load it before implementing behavior that users or callers rely on, even when the request does not mention tests. Not for removals, behavior-preserving refactors, design exploration, prototypes, styling, copy, configuration that leaves relied-on behavior unchanged, or data cleanup.
 - **[`wizard`](skills/wizard/SKILL.md)**: Create an interactive Bash wizard for setup steps that only a person can complete, such as credentials, dashboards, or cutovers.
-
-## Published reviews
-
-`ship-pr` keeps reviews local by default in both public and private repositories. You can ask it to build and babysit a single PR. For a project-wide review record on GitHub, use this line in the project's `AGENTS.md`.
-
-> When running `ship-pr`, publish independent reviews on the PR and run `babysit-pr` to settle feedback.
-
-With that instruction, `ship-pr` opens the PR after validation and runs the first independent review there. Your request for a particular PR takes precedence over the project setting.
 
 ## Sources and Attribution
 
