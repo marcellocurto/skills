@@ -1,6 +1,8 @@
 # Reviews
 
-`babysit-pr` runs the `code-review` skill for the first review of an unreviewed PR, for the final review in the first round, and for a fix check of commits no pass has reviewed, each before the push it covers. `code-review` decides whether each finding is real, what harm it causes, and whether the PR caused it; `babysit-pr` decides what to fix this round and publishes the results.
+`babysit-pr` runs the `code-review` skill for each pass in its **Review budget**. `code-review` decides whether each finding is real, what harm it causes, and whether the PR caused it; `babysit-pr` decides what to fix this round and publishes the results.
+
+For every pass: don't push or change the checkout while it runs. If `code-review` reports that the review failed or is incomplete, ask under **Review failed or incomplete** in `SKILL.md`. If a final-review or fix-check finding stays disputed, ask under **Reviewers disagree**. Otherwise apply [Decide each comment](SKILL.md#decide-each-comment) to its findings.
 
 ## What to give `code-review`
 
@@ -8,9 +10,7 @@ Give it the PR URL, the base branch, the head commit, the merge base, and what i
 
 ## First review
 
-Run `code-review` as a review for another skill, pinned to the head commit. Don't push or change the checkout while it runs. If it reports that the review failed or is incomplete, ask under **Review failed or incomplete** in `SKILL.md`.
-
-Apply [Decide each comment](SKILL.md#decide-each-comment) to its findings. Post as threads:
+Run `code-review` as a review for another skill, pinned to the head commit. Post as threads:
 
 - each kept finding that meets the fix bar
 - each disputed finding, so a round settles it in public. The exception is a security finding that may describe code already on the base branch: keep it off GitHub and list it in the report as unsettled, because posting it would disclose a live vulnerability.
@@ -52,7 +52,7 @@ An out-of-diff anchor rejects the whole review. Move it to a causal changed line
 
 In the first round, after its fixes are committed and before they are pushed, run `code-review` as a final review, with the inputs its **Final review** section lists: the round's threads and comments with their outcomes and drafted replies; every finding you rejected, accepted as a limit, left below the fix bar, or dropped before posting, with the reason; and the diff since `first_reviewed_commit`. The findings that never became threads matter most here, because nobody else sees how they were settled. Run it even when the round committed nothing.
 
-Handle a failed or incomplete review and a disputed finding as for a fix check. Otherwise apply [Decide each comment](SKILL.md#decide-each-comment) to its findings. They don't become threads. Fix the ones that qualify before the push, and list the rest under follow-ups with the reason.
+Its findings don't become threads. Fix the ones that qualify before the push, and list the rest under follow-ups with the reason.
 
 After the push, or at once when the round pushes nothing, post one review with no inline comments, pinned to the head. Its first line opens with "Final review of \`" and the commit the final reviewer read, such as "Final review of `abc1234`: 2 findings fixed before this push." When a fix check followed, add its result, such as "Fix check of `def5678`: nothing to change." Then list the findings as under **Findings in a review body**. `watch_pr.py` recognizes the final review by that opening, so keep the wording.
 
@@ -60,7 +60,7 @@ After the push, or at once when the round pushes nothing, post one review with n
 
 After a round's fixes are committed and before they are pushed, run `code-review` as a fix check, with the inputs its **Fix check** section lists. Take `last_reviewed_commit` and `first_reviewed_commit` from the `reviews` field of `watch_pr.py`; after a final review, the check starts at the commit the final reviewer read. What the round answers is its threads and the fix-check findings it fixes, each with the reply you drafted.
 
-If it reports that the review failed or is incomplete, ask under **Review failed or incomplete** in `SKILL.md`. If a finding stays disputed, ask under **Reviewers disagree**. Otherwise apply [Decide each comment](SKILL.md#decide-each-comment), including **Late rounds**, to its findings. Its findings don't become threads. Fix the ones that qualify in the same push, and list the rest under follow-ups with the reason another round is unwarranted.
+Its findings follow **Late rounds** and don't become threads. Fix the ones that qualify in the same push, and list the rest under follow-ups with the reason another round is unwarranted.
 
 After a final review, its result goes in the final review's body. Otherwise, after the push, post a review with no inline comments, pinned to the pushed head, whose first line is such as "Reviewed the fixes in `abc1234`: 2 findings fixed before this push." or "Reviewed the fixes in `abc1234`: nothing to change." Then list the findings as under **Findings in a review body**. `watch_pr.py` counts fix checks and recognizes a reviewed head by that opening, so keep the wording.
 
