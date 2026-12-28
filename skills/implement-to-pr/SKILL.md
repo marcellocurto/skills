@@ -49,24 +49,33 @@ This message is for the user, who already knows the request. Keep it short and p
 
 **Noticed, not done:** real problems outside the scope that you or your helper agents came across, written and grouped as under **Noticed, not done** below.
 
-**I'd fix now:**
+**I'd fix now**
 
-1. What goes wrong and for whom, with the file and line. The fix and its size.
+**1. The consequence in plain words.**
 
-**Needs its own change or your decision:**
+The mechanism. Who runs into it and when, and the evidence.
 
-2. The same, ending with the size of the change or the decision it waits on.
+The fix, its size, and any trade-off. `path/to/file.ts:42`
 
-**I'd leave:**
+**Needs its own change or your decision**
 
-3. The problem in one sentence, and why it isn't worth doing.
+**2. The same,** ending with the size of the change or the decision it waits on.
+
+**I'd leave**
+
+**3. The consequence in plain words.** Why it isn't worth doing, in one sentence.
 ```
 
 Never say all checks pass when some didn't run. Name what passed and what didn't run.
 
 ### Noticed, not done
 
-What the user decides about each item is whether to act on it. Write each one for a developer who has never opened that part of the codebase, as one or two plain sentences with no labelled fields: what goes wrong and for whom, with the file and line, then the fix and its size. When nothing goes wrong today, say which later change the problem makes harder or riskier. Explain an internal name the first time it appears.
+What the user decides about each item is whether to act on it. Write each for a developer who has never opened that part of the codebase, in short paragraphs with no labelled fields:
+
+1. A bold headline stating the consequence in plain words, such as "Customers can be charged twice when a payment retries."
+2. The mechanism: what the code does, step by step, that leads there. Explain an internal name the first time it appears.
+3. Who runs into it and when, and the evidence: what you reproduced, a real record that shows it, or the code path. When nothing goes wrong today, say which later change the problem makes harder or riskier.
+4. The fix you recommend, sized to the problem, with its size and any trade-off, ending with the file and line.
 
 Merge items that share a cause, keeping every location. Sort the items into the three groups by what you recommend, most harmful first within a group. Number them in one sequence across the groups, so the user can answer with the numbers, and leave out an empty group.
 

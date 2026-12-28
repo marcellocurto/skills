@@ -1,10 +1,20 @@
 # Reviewers
 
-These are the instructions for the reviewers that [SKILL.md](SKILL.md) starts: the ones **Lenses** lists for a review, one for a fix check, and the ones the **Verifier** section calls for. Run them all on Claude Opus at high reasoning effort, unless the user asks for another model or effort. Never substitute GPT Sol, Sonnet, or another model: when the session runs on another provider, start them on Opus through the host's cross-provider delegation, and when the host can't run Opus at all, stop and tell the user instead of reviewing on a different model. Set the model and the effort on each agent as you start it, fix checks and verifiers included, because without them a host runs the agent on the session's model, or at a lower effort than the session's. Choose each agent type to suit its lenses.
+These are the instructions for the reviewers that [SKILL.md](SKILL.md) starts: the ones **Lenses** lists for a review, one for a fix check, one for a final review, and the ones the **Verifier** section calls for. Run each on its model below, at high reasoning effort, unless the user asks for another model or effort:
+
+| Agent | Model |
+| --- | --- |
+| Requirements reviewer | Claude Fable 5.2 |
+| Every other lens reviewer, and the fix-check reviewer | Claude Opus 5.6 |
+| Final reviewer | GPT-6.3 Astra |
+| Verifier of a Claude reviewer's findings | GPT-6.3 Astra |
+| Verifier of the final reviewer's findings | Claude Opus 5.6 |
+
+A finding is never verified on the model that found it, so the check doesn't share the reviewer's blind spots. Never substitute another model. When the session runs on a different provider than an agent's model, start that agent through the host's cross-provider delegation; before you start any agent, confirm the host can run each model the review needs, and when it can't run one, ask the user with the host's question tool which model to use in its place, then continue with their answer. Set the model and the effort on each agent as you start it, because without them a host runs the agent on the session's model, or at a lower effort than the session's. Choose each agent type to suit its lenses.
 
 ## What every reviewer gets
 
-Exclude implementation discussion and author justification. Tell a reviewer where to look, such as the changed files, the contracts the change alters, and the state it stores, but not which defects you suspect there, so the review doesn't inherit your view of where the problems are. Reviewers of the same change don't receive each other's conclusions; fix checks and verifiers get the additional context specified in [SKILL.md](SKILL.md) and below. Give every reviewer:
+Exclude implementation discussion and author justification. Tell a reviewer where to look, such as the changed files, the contracts the change alters, and the state it stores, but not which defects you suspect there, so the review doesn't inherit your view of where the problems are. Reviewers of the same change don't receive each other's conclusions; fix checks, final reviews, and verifiers get the additional context specified in [SKILL.md](SKILL.md) and below. Give every reviewer:
 
 - the PR URL if there is one, the base and head commits, the merge base, and the diff it reviews
 - the requirements: the linked issue or, without one, the full agreed request; include all subsequent user-approved requirements, decisions, and exceptions, quoting user decisions verbatim
@@ -17,6 +27,7 @@ Exclude implementation discussion and author justification. Tell a reviewer wher
   - **Rules for every reviewer**
   - for a lens reviewer, its lenses and **Return format**
   - for a fix check, the **Fix check** section of [SKILL.md](SKILL.md), the lenses it names, and **Return format**
+  - for a final review, the **Final review** and **Fix check** sections of [SKILL.md](SKILL.md), the lenses they name, and **Return format**
   - for a verifier, the **Verifier** section
   - for a reviewer that applies the Tests lens, the `test-quality-audit` skill's instructions
 
@@ -48,28 +59,38 @@ Also return **Noticed**: each real problem you came across in code the change ne
 
 ## Lenses
 
-Start reviewers by the size of the diff:
+Start three reviewers for every diff that isn't trivial:
 
-- **Small:** a few files and a couple hundred changed lines, or a diff that changes only instructions and documentation, such as skills. Start three reviewers: one for Correctness and Diff read, one for Security, and one for Repository rules and Simplicity.
-- **Larger:** start one reviewer each for Correctness, Diff read, Security, Repository rules, and Simplicity.
+- one for **Requirements**
+- one for **Correctness**, **Diff read**, and **Security**, plus **Scenarios** and **Blast radius** when the diff matches their condition
+- one for **Repository rules** and **Simplicity**, plus **Tests** when the diff matches its condition
 
-Either way, add a reviewer for Blast radius when the diff alters a contract that code outside it relies on, as that lens lists them, and one each for Scenarios, Rollout, Specification, and Tests when the diff matches their condition. Decide from the files and code the diff touches; when in doubt, use the larger set. A reviewer that applies several lenses labels each finding with the lens it came from.
+Add one reviewer each for **Rollout** and **Specification** when the diff matches their condition. When the diff is larger than a few files and a couple hundred changed lines and touches a trust boundary, give Security its own reviewer too. Decide from the files and code the diff touches; when in doubt, add the reviewer. A reviewer that applies several lenses labels each finding with the lens it came from.
 
 A trivial diff gets only Repository rules. A diff is trivial when it changes only prose that no program or agent acts on, such as a README or a code comment, or the spelling of user-visible text. Instruction files and skills are never trivial, and size or an agent's authorship doesn't make a diff trivial. When in doubt, run the full set.
 
+### Requirements
+
+Does the change as a whole do what the requirements ask, and is its approach right for the problem? Read the requirements first, then the whole diff and the code it changes. Check:
+
+- each requirement against the code: behavior that is missing, partial, or contradicts it; and extra behavior, only when it has product, data, compatibility, security, or operational effects nobody approved
+- a fix that hides a symptom instead of addressing its cause
+- the approach: an existing mechanism in the repository that already does the job, or a simpler approach that meets every requirement. Name the alternative and what it would change.
+- each scenario the requirements describe, traced through the code to what the user or caller sees, using the end-to-end checks in the validation results where they cover it
+
+Leave inputs and states the requirements don't name to Correctness, written rules to Repository rules, and the shape of the code to Simplicity.
+
 ### Correctness
 
-Does the change do what the requirements ask, for every input and state its callers can produce? Check:
+Does the change behave correctly for every input and state its callers can produce? Check:
 
-- behavior that is missing, partial, or contradicts the requirements; and extra behavior, only when it has product, data, compatibility, security, or operational effects nobody approved
-- a fix that hides a symptom instead of addressing its cause
 - accessibility, privacy, and performance effects the change introduces, such as a control that loses its label or keyboard access, personal data sent somewhere new, or slower work on a hot path
 - each guarantee the PR description, doc comments, or contract types make, traced through every exit path of the changed functions: early returns, `?`, `break`, and caught errors that skip a promised check or discard a result already computed
 - what a deleted or replaced path enforced, such as a validation, trigger, or ordering rule, and where the new path enforces it, or that the change drops it on purpose
 - arithmetic on realistic values: sums, rounding, and comparisons against limits, evaluated with concrete numbers and compared with the tolerance the validator uses elsewhere; and integer sizes at the realistic maximum
 - invalid input, errors, empty and boundary cases, ordering, retries, races, and partial failure, where the change involves them
 
-Leave workflows outside the diff to Scenarios, consumers to Blast radius, trust boundaries to Security, and tests to Tests.
+Leave whether each requirement is met, and the approach, to Requirements, workflows outside the diff to Scenarios, consumers to Blast radius, trust boundaries to Security, and tests to Tests.
 
 ### Repository rules
 

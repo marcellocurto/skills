@@ -248,6 +248,27 @@ class OwnReviewTests(OfflineTest):
         ])
         self.assertEqual(summary["fix_checks"], 2)
 
+    def test_final_review_marks_the_head_reviewed_without_counting_as_a_fix_check(self):
+        first = [review("me", "Reviewed `d57114c` for requirements: 1 finding, inline.", OLD_HEAD)]
+        self.assertIsNone(self.summarize(first)["final_reviewed_commit"])
+        summary = self.summarize(first + [
+            review("reviewer", "Final review of `b5568c0`: looks fine.", HEAD),
+            review("me", "Final review of `d57114c`: 1 finding fixed before this push.", HEAD),
+        ])
+        self.assertEqual(summary["final_reviewed_commit"], HEAD)
+        self.assertEqual(summary["last_reviewed_commit"], HEAD)
+        self.assertEqual(summary["fix_checks"], 0)
+
+    def test_final_review_survives_a_new_first_review_after_a_rebase(self):
+        summary = self.summarize([
+            review("me", "Reviewed `d57114c` for requirements: 1 finding, inline.", OLD_HEAD),
+            review("me", "Final review of `d57114c`: nothing to change.", OLD_HEAD),
+            review("me", "Reviewed `b5568c0` for requirements: nothing to change.", HEAD),
+        ])
+        self.assertEqual(summary["first_reviewed_commit"], HEAD)
+        self.assertEqual(summary["final_reviewed_commit"], OLD_HEAD)
+        self.assertEqual(summary["last_reviewed_commit"], HEAD)
+
 
 class ActivityTests(OfflineTest):
     def test_only_other_peoples_items_after_since_count_as_new(self):

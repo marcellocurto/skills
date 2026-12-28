@@ -11,11 +11,12 @@ The reviewers' instructions, lenses, and return format, and the **Verifier**, ar
 
 This skill decides whether a problem is real, how much harm it causes, and whether the change caused it. Whether and when to fix it belongs to the person or skill that asked. Report every problem the change introduces or worsens with the Outcome the evidence supports, and don't hold one back because it seems minor or not worth another round.
 
-It runs in one of three modes:
+It runs in one of four modes:
 
 - **Standalone,** when a person asks for the review: report to them with verdicts, as under **Report**.
 - **Review for another skill,** such as `babysit-pr` reviewing a new PR: return findings as under **Return to the caller**.
 - **Fix check for another skill:** check commits that fix earlier findings, as under **Fix check**, and return findings the same way.
+- **Final review for another skill:** review the whole change once more after its first fixes, as under **Final review**, and return findings the same way.
 
 If the host can't start agents, do each reviewer's work, including the Verifier's, in a separate local pass, even for a change you wrote, and report that the passes weren't independent.
 
@@ -83,6 +84,15 @@ Start one reviewer with all of it. It applies the Correctness, Repository rules,
 
 It reports every problem the round's code introduces or worsens. It doesn't raise points already settled by a rejection or an accepted limit, unless a later change to that code means the reason given no longer holds. Check its coverage and findings as in steps 4 and 5.
 
+## Final review
+
+A calling skill runs this once per change, after it has settled the first review's findings and committed their fixes, and before it pushes them. A reviewer that saw none of the earlier work reads the whole change, then judges how that work was settled. Start one reviewer and give it two briefs in turn:
+
+1. What every reviewer gets, for the whole change at the current head, and nothing about earlier reviews. It applies the Requirements and Correctness lenses to the whole change, plus Security when the change touches a trust boundary.
+2. Once it returns, the diff since the first review, the findings and comments the calling skill settled, with their outcomes and drafted replies, and every finding it rejected, accepted as a limit, left unfixed, or dropped, with the reason. It applies the lenses the **Fix check** section names to the code added since the first review and answers that section's three questions. Unlike a fix check, it also judges what was settled: does each rejection, accepted limit, and finding left unfixed hold against the code and the requirements? Skip this brief when nothing was settled and no code was added since the first review.
+
+Give the second brief to the same agent, or to a new one on the same model with both briefs and the first stage's findings when the host can't continue it. It reports every problem the change introduces or worsens, from both stages. Check its coverage and findings as in steps 4 and 5.
+
 ## Return to the caller
 
 When another skill runs this review, return to it:
@@ -98,22 +108,31 @@ When another skill runs this review, return to it:
 
 ## Noticed items
 
-Noticed items reach people who haven't read the code they're about, and what the reader decides about each is whether to act on it. Write each one for a developer who has never opened that part of the codebase, as one or two plain sentences with no labelled fields: what goes wrong and for whom, with the file and line, then the fix and its size. When nothing goes wrong today, say which later change the problem makes harder or riskier. Explain an internal name the first time it appears.
+Noticed items reach people who haven't read the code they're about, and what the reader decides about each is whether to act on it. Write each for a developer who has never opened that part of the codebase, in short paragraphs with no labelled fields:
+
+1. A bold headline stating the consequence in plain words, such as "Customers can be charged twice when a payment retries."
+2. The mechanism: what the code does, step by step, that leads there. Explain an internal name the first time it appears.
+3. Who runs into it and when, and the evidence: what you reproduced, a real record that shows it, or the code path. When nothing goes wrong today, say which later change the problem makes harder or riskier.
+4. The fix you recommend, sized to the problem, with its size and any trade-off, ending with the file and line.
 
 Merge items that share a cause, keeping every location. Sort the items into the groups below by what you recommend, most harmful first within a group. Number them in one sequence across the groups, so the reader can answer with the numbers, and leave out an empty group:
 
 ```markdown
-**I'd fix now:**
+**I'd fix now**
 
-1. What goes wrong and for whom, with the file and line. The fix and its size.
+**1. The consequence in plain words.**
 
-**Needs its own change or your decision:**
+The mechanism. Who runs into it and when, and the evidence.
 
-2. The same, ending with the size of the change or the decision it waits on.
+The fix, its size, and any trade-off. `path/to/file.ts:42`
 
-**I'd leave:**
+**Needs its own change or your decision**
 
-3. The problem in one sentence, and why it isn't worth doing.
+**2. The same,** ending with the size of the change or the decision it waits on.
+
+**I'd leave**
+
+**3. The consequence in plain words.** Why it isn't worth doing, in one sentence.
 ```
 
 - **I'd fix now** holds only items whose fix is a few lines and needs no decision, and that you checked yourself: read the code and confirm what goes wrong, every place it happens, and that the fix is the size you say. Readers act on this group without looking again.
@@ -129,7 +148,7 @@ Label each kept finding:
 - **Must fix:** its Outcome is a security hole, data loss, a crash, a stuck job, or a wrong result; it breaks an applicable written rule; it is a structural problem with a named, significant cost to future changes; or it is a Tests finding that names a realistic regression in important behavior that would now go uncaught, through protection the change loses, a validation claim that doesn't hold, or changed behavior no test covers.
 - **Suggestion:** a smaller problem whose fix has a concrete benefit you can name.
 
-Set two verdicts. **Correctness** covers the Correctness, Diff read, Scenarios, Security, Blast radius, Rollout, Specification, and Tests findings, except Tests findings only about a test's maintenance cost. **Maintainability** covers the Repository rules and Simplicity findings, and those Tests findings. For each, take the first that applies:
+Set two verdicts. **Correctness** covers the Requirements, Correctness, Diff read, Scenarios, Security, Blast radius, Rollout, Specification, and Tests findings, except Tests findings only about a test's maintenance cost. **Maintainability** covers the Repository rules and Simplicity findings, and those Tests findings. For each, take the first that applies:
 
 - **Changes requested** if any must-fix finding remains; note missing information under Limitations
 - **Blocked** if missing information, access, or a human decision makes approval unsafe, or the review is incomplete: a coverage gap or unanswered finding in a lens the verdict covers, or a checkout that differs after the agents ran
