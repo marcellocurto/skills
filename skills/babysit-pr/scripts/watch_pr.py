@@ -17,6 +17,7 @@ from fetch_review_context import PullRequestTarget, ensure_authenticated, fetch_
 # commit it covers, so these prefixes plus the review's commit say what has been reviewed.
 FIRST_REVIEW_PREFIX = "Reviewed `"
 FIX_CHECK_PREFIX = "Reviewed the fixes in `"
+FINAL_REVIEW_PREFIX = "Final review of `"
 
 STATUS_QUERY = """\
 query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
@@ -62,23 +63,30 @@ def parse_time(value: str) -> datetime:
 
 
 def own_reviews(reviews: list[dict[str, Any]], viewer: str) -> dict[str, Any]:
-    """Summarize the first reviews and fix checks the viewer posted, in submission order.
+    """Summarize the first reviews, final reviews, and fix checks the viewer posted, in submission order.
 
     `first_reviewed_commit` is the commit of the latest first review, which is the baseline for code
     added in review rounds; a rebase prompts a new first review, which replaces the baseline.
-    `last_reviewed_commit` is the commit of the latest first review or fix check. Both are None when
-    the pull request has no first review yet. `fix_checks` counts the fix checks, one per round that
-    checked new commits.
+    `final_reviewed_commit` is the commit of the latest final review, which runs once per pull request
+    and survives a rebase. `last_reviewed_commit` is the commit of the latest review of any kind.
+    `first_reviewed_commit` and `last_reviewed_commit` are None when the pull request has no first
+    review yet, and `final_reviewed_commit` is None until the final review is posted. `fix_checks`
+    counts the fix checks posted on their own, one per later round that checked new commits.
     """
     own = [review for review in reviews
            if (review.get("author") or {}).get("login") == viewer and (review.get("commit") or {}).get("oid")]
-    first_reviews = [review for review in own if (review.get("body") or "").startswith(FIRST_REVIEW_PREFIX)]
-    reviewed = [review for review in own
-                if (review.get("body") or "").startswith((FIRST_REVIEW_PREFIX, FIX_CHECK_PREFIX))]
+
+    def posted(prefix: str | tuple[str, ...]) -> list[dict[str, Any]]:
+        return [review for review in own if (review.get("body") or "").startswith(prefix)]
+
+    first_reviews = posted(FIRST_REVIEW_PREFIX)
+    final_reviews = posted(FINAL_REVIEW_PREFIX)
+    reviewed = posted((FIRST_REVIEW_PREFIX, FINAL_REVIEW_PREFIX, FIX_CHECK_PREFIX))
     return {
         "first_reviewed_commit": first_reviews[-1]["commit"]["oid"] if first_reviews else None,
+        "final_reviewed_commit": final_reviews[-1]["commit"]["oid"] if final_reviews else None,
         "last_reviewed_commit": reviewed[-1]["commit"]["oid"] if first_reviews else None,
-        "fix_checks": len(reviewed) - len(first_reviews),
+        "fix_checks": len(posted(FIX_CHECK_PREFIX)),
     }
 
 
