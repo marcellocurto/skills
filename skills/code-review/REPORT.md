@@ -44,7 +44,7 @@ Problems the change doesn't cause, written as under **Noticed items** in `SKILL.
 
 ## Limitations
 
-Coverage gaps, unverified or disputed findings, reviews done in local passes instead of by independent agents, what differs in the checkout after the agents ran, and anything else that could not be checked, with whether it affects the verdict.
+Coverage gaps, unverified or disputed findings, reviews done in local passes instead of by independent agents, passes another model took over because an agent declined them, what differs in the checkout after the agents ran, and anything else that could not be checked, with whether it affects the verdict.
 
 ## Adversarial
 

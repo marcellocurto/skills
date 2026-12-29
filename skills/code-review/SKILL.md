@@ -75,9 +75,14 @@ Run each agent on its model, at high reasoning effort, unless the user asks for 
 | Requirements reviewer                                             | Claude Fable 5.2 |
 | Every other lens reviewer, and the fix-check reviewer             | Claude Opus 5.6  |
 | Final reviewer, and the verifier of a Claude reviewer's findings  | GPT-6.3 Astra    |
-| Verifier of the final reviewer's findings                         | Claude Opus 5.6  |
+| Verifier of GPT-6.3 Astra's findings                              | Claude Opus 5.6  |
 
-No model verifies its own findings, so the check doesn't share the reviewer's blind spots. Never substitute another model. Before you start any agent, confirm the host can run each model the review needs. When it can't run one, ask the user with the host's question tool which model to use in its place, and continue with their answer. Start an agent on another provider's model through the host's cross-provider delegation. Set the model and the effort on each agent as you start it, because without them a host runs the agent on the session's model, or at a lower effort than the session's. Choose each agent type to suit its lenses.
+No model verifies its own findings, so the check doesn't share the reviewer's blind spots. Another model runs a pass only in these two cases:
+
+- **The host can't run a model.** Before you start any agent, confirm the host can run each model the review needs. When it can't run one, ask the user with the host's question tool which model to use in its place, and continue with their answer.
+- **An agent declines its pass,** as a model may refuse to look for security problems. Don't ask, and don't start it again on the same model. Give the pass, or the part it declined, once to Claude Fable 5.2, or to GPT-6.3 Astra when Fable 5.2 was the one that declined. Where that model would verify its own findings, use Claude Opus 5.6 instead. Ask the user which model to use only when this second agent declines too, and continue with their answer.
+
+Start an agent on another provider's model through the host's cross-provider delegation. Set the model and the effort on each agent as you start it, because without them a host runs the agent on the session's model, or at a lower effort than the session's. Choose each agent type to suit its lenses.
 
 ### Brief
 
@@ -97,7 +102,7 @@ Name the files' location on the host and the sections to read, or paste the text
 
 ## 4. Check coverage
 
-Wait for all reviewers, then compare each reviewer's inspected and skipped areas with the files its lenses should read: every changed file, except that Scenarios, Blast radius, Tests, Rollout, and Specification read the files that meet their condition. A lens may rule files out by stating why they fall outside it, as Security does for files that touch no trust boundary. Rerun a reviewer once if it failed, returned nothing, could not load a skill its lens uses, or skipped or left unmentioned files its lenses should read, limiting the rerun to what it missed. Report any gap that remains as a coverage gap, naming the lens and the files. A gap in any lens other than Repository rules and Simplicity leaves the review incomplete, because nothing has checked those files for the harm that lens looks for.
+Wait for all reviewers, then compare each reviewer's inspected and skipped areas with the files its lenses should read: every changed file, except that Scenarios, Blast radius, Tests, Rollout, and Specification read the files that meet their condition. A lens may rule files out by stating why they fall outside it, as Security does for files that touch no trust boundary. Rerun a reviewer once if it failed, returned nothing, could not load a skill its lens uses, or skipped or left unmentioned files its lenses should read, limiting the rerun to what it missed. A reviewer that declined goes to another model instead, as under **Models**. Report any gap that remains as a coverage gap, naming the lens and the files. A gap in any lens other than Repository rules and Simplicity leaves the review incomplete, because nothing has checked those files for the harm that lens looks for.
 
 A lens that says it has nothing to review, such as Security when the change touches no trust boundary, has returned a result. If no reviewer has returned a result after its rerun, the review failed: say so instead of reporting findings.
 
@@ -119,7 +124,7 @@ Split the candidates so that no verifier gets more than six, keeping candidates 
 
 Agreement settles the finding: keep confirmed findings with the Outcome the verifier gives, and drop refuted ones with the reasons.
 
-If a verifier fails or leaves a finding unanswered, start a new one once for those findings. A finding still unanswered is never dropped silently: report it as unverified, with your plan for it and the reason. It leaves the review incomplete, as a coverage gap does, because nobody may act on it yet. A finding you planned to drop because it predates the change stays under **Noticed**, marked unverified, and doesn't make the review incomplete, because nobody acts on Noticed items.
+If a verifier fails or leaves a finding unanswered, start a new one once for those findings, on another model as under **Models** when it declined. A finding still unanswered is never dropped silently: report it as unverified, with your plan for it and the reason. It leaves the review incomplete, as a coverage gap does, because nobody may act on it yet. A finding you planned to drop because it predates the change stays under **Noticed**, marked unverified, and doesn't make the review incomplete, because nobody acts on Noticed items.
 
 When you disagree with a verdict or its Outcome, you may supply counterevidence once: code, a reproduction, a cited requirement or applicable rule, authoritative documentation, or a verbatim user decision. PR-description claims and unsupported arguments don't count. Without counterevidence, follow the verdict. If the host cannot continue that verifier, start a new one with the finding, first answer, and counterevidence. Follow a revised verdict. If disagreement remains, report the finding as disputed, with each side's evidence.
 
@@ -148,6 +153,7 @@ When another skill runs this review, return to it:
 
 - the lenses that ran, each coverage gap with its lens and files, and whether the review is incomplete; or that the review failed
 - whether reviewers ran as local passes instead of independent agents
+- each pass another model took over because an agent declined it, naming both models
 - what differs in the checkout after the agents ran, which leaves the review incomplete
 - each kept finding with its lens, anchor, problem, trigger, Outcome, evidence, and fix, marked _(reproduced)_ when the evidence was reproduced, and whether the verifier confirmed it
 - each dropped finding with its lens and the reason
