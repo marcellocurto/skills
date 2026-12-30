@@ -130,7 +130,7 @@ Cut or fix a change that:
 
 ## 5. Apply
 
-Build the changes in the source's form, touching only the target. Never change the theme, its tokens, or a shared component unless asked.
+Build the changes in the source's form, touching only the target. Never change the theme, its tokens, or a shared component unless asked. Build an HTML mockup as [Drafts](#drafts) sets out; the ban on libraries below covers anything added to the product, and the styling script a mockup loads is exempt.
 
 - **Use only the product's design system:** its components, colour tokens, spacing, and type scale, with its theme handling dark mode. Add no one-off controls, raw colour values, libraries, typefaces, or icon sets.
 - **Take the reference's structure, not its look.**
