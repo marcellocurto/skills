@@ -37,7 +37,7 @@ The result goes back in the source's form:
 | --- | --- |
 | Code | edits to the code |
 | A design file the tool can write | a new frame beside the original |
-| An image, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
+| An image, a live page, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
 
 Check that a design tool can write before promising a frame.
 
@@ -130,7 +130,7 @@ Cut or fix a change that:
 
 ## 5. Apply
 
-Build the changes in the source's form, touching only the target. Never change the theme, its tokens, or a shared component unless asked.
+Build the changes in the source's form, touching only the target. Never change the theme, its tokens, or a shared component unless asked. Build an HTML mockup as [Drafts](#drafts) sets out; the styling script it loads is exempt from the ban on libraries below.
 
 - **Use only the product's design system:** its components, colour tokens, spacing, and type scale, with its theme handling dark mode. Add no one-off controls, raw colour values, libraries, typefaces, or icon sets.
 - **Take the reference's structure, not its look.**
@@ -143,7 +143,7 @@ Walk the result through the six checks again, then three more: only the states a
 
 ## 7. Screenshot before and after
 
-The user sees the result before reading about it. Screenshot the target before and after at the same size and crop: the running app for code, an export for a design file, or the HTML mockup for an image source. For code, capture the running app with the host's browser tools or Playwright against the dev server. For HTML mockups, use the commands in [Drafts](#drafts). Look at both screenshots before writing about them. When a change's before and after read the same at that size, the change did not land: shrink its report entry to what the screenshot shows, or cut it.
+The user sees the result before reading about it. Screenshot the target before and after at the same size and crop: the running app for code, an export for a design file the tool can write, and the mockup for every other source. For code, capture the running app with the host's browser tools or Playwright against the dev server. For mockups, follow [Drafts](#drafts). Look at both screenshots before writing about them. When a change's before and after read the same at that size, the change did not land: shrink its report entry to what the screenshot shows, or cut it.
 
 ## 8. Report
 
@@ -179,24 +179,22 @@ When the user later asks why you made a choice, answer from the evidence you not
 Explore mode replaces steps 2 to 8 as follows. The evidence rules, preserve list, and [references/taste.md](references/taste.md) still hold.
 
 1. **Scope.** Ask mode, target, and what must survive. Still write the job and walk it, in your notes. The candidates decide which parts beyond the main decision may change and feed the deferred list.
-2. **Build a baseline mockup.** Rebuild the current screen as an HTML draft in the product's design system, at the input's width, as tall as its content, with the target region marked by comments. Screenshot it and compare it with the source. Fix any visible difference in layout, type, or colour before any variation starts, because every variation is a copy of it.
+2. **Build a baseline mockup.** Reproduce the current screen as a draft, as [Drafts](#drafts) sets out, at the input's width and as tall as its content. In a draft setup, mount the current screen from the product's own modules, unchanged, and note which module holds the target region. In HTML, rebuild the screen in the product's design system and mark the target region with comments. Screenshot the baseline and compare it with the source. Fix any visible difference in layout, type, or colour in the draft before any variation starts, because every variation starts as a copy of it.
 3. **Search wide.** Two or three queries aimed at the target's job rather than its faults (the target itself, the target named by the decision it turns on, and the journey it sits in), then one more pull of unseen results. Run every screen query in `deep` mode.
 4. **Find the axis.** Pick the one structural decision the screens split on most that also shapes most of the target, such as how a plan is chosen on a paywall: a comparison table, stacked plan rows, or one card with a toggle. When screens differ most in arrangement (what comes first, what is biggest, where the action sits), the arrangement is the axis. A look word maps to its axis from the mode table.
 5. **Record the sides.** A side is a decision on the axis shown by two or more products. The side the baseline already follows is not a variation. Keep up to three, most different first. Show fewer rather than pad, and when no side has precedent, say so and offer a targeted run.
-6. **Build each variation** as a copy of the baseline mockup with only the region changed, taken whole from its side. Away from the axis, change a part only to fix a break the walk found, the way a product on that side fixes it. When the host can run subagents, build the variations in parallel, giving each a self-contained brief: the job, preserve list, design system, the baseline mockup path, its side's downloaded `image_url` files with what to take and leave, its change list, and [references/taste.md](references/taste.md). Subagents do not search or touch the source.
-7. **Check each variation** with the walk and the three extra checks, two rounds at most, and drop a variation that still fails. Diff each variation file against the baseline mockup to confirm nothing outside the region changed. Two variations that look the same at screenshot size are one side; drop the weaker.
+6. **Build each variation** as its own draft: a copy of the baseline mockup with only the region changed, taken whole from its side. In a draft setup, copy the baseline's draft file, give the variation its own copy of the module that holds the region, and change only the region in that copy. In HTML, copy the baseline file and change only the marked region. Away from the axis, change a part only to fix a break the walk found, the way a product on that side fixes it. When the host can run subagents, build the variations in parallel, giving each a self-contained brief: the job, preserve list, design system, the baseline mockup path, the path for its own draft, the `design-draft` skill's rules for the route in use, its side's downloaded `image_url` files with what to take and leave, its change list, and [references/taste.md](references/taste.md). In a draft setup, start the setup once yourself, and add to each brief the project's draft instructions, the path of the module that holds the region, and the address the setup runs at. Subagents do not search or touch the source.
+7. **Check each variation** with the walk and the three extra checks, two rounds at most, and drop a variation that still fails. Diff each variation file against the baseline mockup to confirm nothing outside the region changed. In a draft setup, also diff each copied module against the product's original. Two variations that look the same at screenshot size are one side; drop the weaker.
 8. **Report.** One line naming the axis as the user's choice ("Pick how the plan is chosen."), then one entry per variation with its screenshot: a bold letter and short name, one sentence on what it does for this product, a References line, and optionally a Downside line with its cost. Then **Unchanged**, and a closing menu: apply one, apply one with a single decision borrowed from another, and the search terms.
 
 Applying a variation runs targeted mode from step 4, with its side as the chosen direction and its change list as the plan.
 
 ## Drafts
 
-Build mockups as HTML files in `.tmp/drafts/<topic>/`, one per file: the baseline, each variation, and the result for an image source. Screenshot each with Playwright's built-in command at the input's width, or at desktop size for a web screen with no fixed width:
+Run the `design-draft` skill to build, screenshot, and show mockups. It decides between the project's draft setup and standalone HTML. This section adds what a redesign needs, and it holds where the two differ:
 
-```sh
-./node_modules/.bin/playwright-core screenshot --full-page --viewport-size=<width>,<height> --wait-for-timeout=1500 "file://$PWD/<draft>.html" <draft>.png
-```
-
-If `node_modules/.bin/playwright-core` is missing, run `bunx playwright-core@<version> screenshot` with the version from the lockfile, or the latest version when there is no lockfile.
-
-In the reply, embed each screenshot by absolute path and link each HTML file by absolute path. Don't build a gallery, comparison page, or wrapper around the drafts.
+- **Route:** only a screen the working directory's code renders can be mounted in the project's draft setup. Any other source, such as an image or a design file the tool can only read, gets HTML even when the project has a setup, with the palette, type, and spacing you read from the source as its tokens.
+- **Design decisions:** the references, the preserve list, and [references/taste.md](references/taste.md) are the brief for the `frontend-design` skill, which follows them wherever they set the direction.
+- **One draft each:** the baseline, each variation, and the result for an image source are separate drafts in the same topic folder.
+- **Screenshots:** take one full-page screenshot of each draft at the input's width, or at desktop width for a web screen with no fixed width. With Playwright's command, add `--full-page`.
+- **Reply:** embed the screenshot of every draft, the baseline included, and link each draft.
