@@ -54,7 +54,7 @@ In a draft setup, use the project's screenshot command. For HTML drafts, or when
 
 `<address>` is `file://$PWD/.tmp/drafts/<topic>/<draft>.html` for an HTML draft, and the address the draft runs at for one in a draft setup. For the phone size, use `--viewport-size=390,844` and save to `.tmp/drafts/<topic>/<draft>-mobile.png`. If the project's instructions name another place for screenshots, save them there.
 
-If `node_modules/.bin/playwright-core` is missing, run `bunx playwright-core@<version> screenshot` with the version from the lockfile, or the latest version when no lockfile names one. Don't capture or record animations; the user opens the draft to see them.
+If `node_modules/.bin/playwright-core` is missing, run `bunx playwright-core@<version> screenshot` with the version from the lockfile, or the latest version when no lockfile names one. If the command reports that its browser isn't installed, run `bunx playwright-core@<version> install --only-shell chromium` with the same version, then take the screenshot again. Don't capture or record animations; the user opens the draft to see them.
 
 ## Show the drafts
 

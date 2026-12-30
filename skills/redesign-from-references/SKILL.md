@@ -37,7 +37,7 @@ The result goes back in the source's form:
 | --- | --- |
 | Code | edits to the code |
 | A design file the tool can write | a new frame beside the original |
-| An image, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
+| An image, a live page, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
 
 Check that a design tool can write before promising a frame.
 
@@ -143,7 +143,7 @@ Walk the result through the six checks again, then three more: only the states a
 
 ## 7. Screenshot before and after
 
-The user sees the result before reading about it. Screenshot the target before and after at the same size and crop: the running app for code, an export for a design file, or the mockup for an image source. For code, capture the running app with the host's browser tools or Playwright against the dev server. For mockups, follow [Drafts](#drafts). Look at both screenshots before writing about them. When a change's before and after read the same at that size, the change did not land: shrink its report entry to what the screenshot shows, or cut it.
+The user sees the result before reading about it. Screenshot the target before and after at the same size and crop: the running app for code, an export for a design file the tool can write, and the mockup for every other source. For code, capture the running app with the host's browser tools or Playwright against the dev server. For mockups, follow [Drafts](#drafts). Look at both screenshots before writing about them. When a change's before and after read the same at that size, the change did not land: shrink its report entry to what the screenshot shows, or cut it.
 
 ## 8. Report
 
