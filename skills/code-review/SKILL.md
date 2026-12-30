@@ -22,7 +22,7 @@ Check that the agents leave the checkout as they found it. Before each group of 
 
 ## 1. Pin the change
 
-Review the pull request, branch, commit range, or working changes the user or calling skill names. If none is named, review the current branch against the default branch plus uncommitted changes. Record the base and head commits and the merge base, and review `git diff <merge-base>..<head>` with its commit list. For working changes, include staged, unstaged, and relevant untracked files.
+Review the pull request, branch, commit range, or working changes the user or calling skill names. If none is named, review the current branch against the default branch plus uncommitted changes. Record the base and head commits and the merge base, and review `git diff <merge-base>..<head>` with its commit list. Pin the change again for every pass a calling skill runs, because a merge from the base branch between passes moves the merge base. For working changes, include staged, unstaged, and relevant untracked files.
 
 ## 2. Gather the requirements
 
@@ -120,7 +120,7 @@ Any agent can return Noticed items. Check each against the code. Discard one tha
 
 Verify every finding, whether you plan to keep or drop it. A kept finding that is wrong costs a fix, a commit, and another review round, and a dropped one that is right ships a defect, so nobody acts on a finding until an independent verifier has checked it. Skip this step when there are no findings.
 
-Split the candidates so that no verifier gets more than six, keeping candidates that share a file or a cause together where that allows, and start the verifiers at the same time. A verifier's attention per candidate falls as its list grows. Give each the brief, the findings' diff, and its candidates' anchor, problem, trigger, outcome, and evidence. Withhold your keep/drop plan and reasons.
+Split the candidates so that no verifier gets more than six, keeping candidates that share a file or a cause together where that allows, and start the verifiers at the same time. A verifier's attention per candidate falls as its list grows. Give each the brief, the findings' diff, and its candidates' anchor, problem, trigger, Outcome, and evidence. Withhold your keep/drop plan and reasons.
 
 Agreement settles the finding: keep confirmed findings with the Outcome the verifier gives, and drop refuted ones with the reasons.
 
@@ -143,7 +143,7 @@ Start one reviewer with all of it, and name its lenses, which it applies to the 
 A calling skill runs this once per change, after it has settled the first review's findings and committed their fixes, and before it pushes them. A reviewer that saw none of the earlier work reads the whole change, then judges how that work was settled. Start one reviewer and brief it twice:
 
 1. With the brief for the whole change at the current head, and nothing about earlier reviews. It applies the Requirements and Correctness lenses, plus Security when the change touches a trust boundary.
-2. Once it returns, with the diff since the first review, built as under **Fix check** when it includes a merge from the base branch; every finding the calling skill settled, with its outcome and the fix or the reason; and the fix check's lenses, chosen as under **Fix check**, for the code added since the first review. Skip this brief when nothing was settled and no code was added since the first review.
+2. Once it returns, with the diff since the first review, built as under **Fix check** when it includes a merge from the base branch; every finding the calling skill settled, with its decision and the fix or the reason; and the fix check's lenses, chosen as under **Fix check**, for the code added since the first review. Skip this brief when nothing was settled and no code was added since the first review.
 
 Give the second brief to the same agent, or to a new one on the same model with both briefs and the first stage's findings when the host can't continue it. Check its coverage and findings as in steps 4 to 6.
 

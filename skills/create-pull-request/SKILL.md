@@ -39,15 +39,13 @@ Two cases don't stop publishing. Report both to the user and describe them where
 
 Stage and commit only the outstanding changes in scope, in one commit with a message in the repository's style. Leave unrelated staged changes intact.
 
-If a calling skill reviewed the change locally, compare the committed diff with what it reviewed before pushing. If they differ, for example because a commit hook rewrote a file, return to the caller for validation and review of the new diff.
-
 Push the head branch to the chosen head repository without force.
 
 ## Write the title and body
 
 Follow the target project's title and body instructions and fill in its applicable PR template. Keep its structure, including required checkboxes, and mark only what you verified. Use the defaults below only for what the project leaves open. When the project specifies the body, don't append default sections.
 
-Write from the committed diff, the source issue, and the check results. Draw on the conversation only for decisions and alternatives that explain the final diff. Keep private review findings, draft replies, and the history of fixes out of the PR. Use everyday words, put the most important point first, and use backticks for code identifiers. Keep the body proportional to the change.
+Write from the committed diff, the source issue, and the check results. Draw on the conversation only for decisions and alternatives that explain the final diff. Keep private review findings and the history of fixes out of the PR. Use everyday words, put the most important point first, and use backticks for code identifiers. Keep the body proportional to the change.
 
 Use `Closes #N` when the PR fully resolves that issue in the target repository and targets its default branch. Otherwise reference the issue without closing it. Follow the project's placement and wording.
 
