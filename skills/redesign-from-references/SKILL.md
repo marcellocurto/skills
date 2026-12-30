@@ -29,7 +29,7 @@ When the Mobbin tools are not connected, or a call is refused, say so in one lin
 
 ## Inputs and outputs
 
-The **source** is whatever form the target arrives in: code the working directory renders, a screenshot, a design file, or a live page. Read it with whatever the environment offers. A screenshot or live page of a screen the working directory's code renders points at that code: find the screen in the code and treat the code as the source, using the screenshot to see what the user sees. The user may also bring words (a complaint, a goal, a constraint) and references of their own (a screenshot, a Mobbin link, a product name, or a Mobbin collection). Their references set what the redesign aims at, with Mobbin screens still found beside them so the result is not a copy of one product.
+The **source** is whatever form the target arrives in: code the working directory renders, a screenshot, a design file, or a live page. Read it with whatever the environment offers. A screenshot or live page of a screen the working directory's code renders points at that code: find the screen in the code and treat the code as the source, using the screenshot to see what the user sees. A screenshot of another product, shared for what the user wants in this one, is a reference, and the source is the screen in the code it is meant for. The user may also bring words (a complaint, a goal, a constraint) and references of their own (a screenshot, a Mobbin link, a product name, or a Mobbin collection). Their references set what the redesign aims at, with Mobbin screens still found beside them so the result is not a copy of one product.
 
 The result goes back in the source's form:
 
@@ -37,7 +37,7 @@ The result goes back in the source's form:
 | --- | --- |
 | Code | edits to the code |
 | A design file the tool can write | a new frame beside the original |
-| An image or live page the code doesn't render, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
+| An image or live page the user chose to work from alone, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
 
 Check that a design tool can write before promising a frame.
 
@@ -85,7 +85,7 @@ State each candidate so the render could show it fixed, tied to the step it bloc
 **Ask only what the request leaves open,** with the host's question tool when one is available, otherwise in one message that proposes a scope and asks for a go-ahead. Build nothing before the answer. The possible questions, in order:
 
 1. **Mode**, alone and first, because it decides what follows.
-2. **Source**, when the only input is an image and nothing in the working directory renders it: point at the code, or work from the image alone.
+2. **Source**, when the only input is an image and nothing in the working directory renders it: point at the code it shows or is meant for, or work from the image alone.
 3. **Target, problems, and what must survive**, together. Problems is a multi-select of the top three candidates plus "Help me decide", which takes the top three by rank. The user's own complaint is already in and is not an option. Explore mode skips the problems question. What must survive offers the parts a redesign might otherwise touch, such as the copy word for word or a named element.
 
 ## 2. Freeze the baseline
@@ -193,7 +193,7 @@ Applying a variation runs targeted mode from step 4, with its side as the chosen
 
 Run the `design-draft` skill to build, screenshot, and show mockups. It decides between the project's draft setup and standalone HTML. This section adds what a redesign needs, and it holds where the two differ:
 
-- **Route:** a screen the working directory's code renders, including one the user showed as a screenshot, is built in the project's draft setup when it has one. Only a source the code doesn't render, such as a screenshot of another app or a design file the tool can only read, gets HTML even when the project has a setup, with the palette, type, and spacing you read from the source as its tokens.
+- **Route:** whenever the target is a screen in the working directory's code, the draft is built in the project's draft setup when it has one, from the product's own components, layout, and navigation. That holds when the user showed the screen as a screenshot, and when they showed another product's screenshot as what they want there. Only a source with no code behind it, an image the user chose to work from alone or a design file the tool can only read, gets HTML even when the project has a setup, with the palette, type, and spacing you read from the source as its tokens.
 - **Design decisions:** the references, the preserve list, and [references/taste.md](references/taste.md) are the brief for the `frontend-design` skill, which follows them wherever they set the direction.
 - **One draft each:** the baseline, each variation, and the result for an image source are separate drafts in the same topic folder.
 - **Screenshots:** take one full-page screenshot of each draft at the input's width, or at desktop width for a web screen with no fixed width. With Playwright's command, add `--full-page`.
