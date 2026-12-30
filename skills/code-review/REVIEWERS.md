@@ -123,7 +123,7 @@ Read the vendor's documentation for the constructs the change handles, fetching 
 
 You check a round of fixes before it is pushed. Apply the lenses your brief names to the code the round adds, and answer three questions:
 
-1. Does each fix resolve its finding, as its drafted reply claims, on every path?
+1. Does each fix resolve its finding, as the calling skill says it does, on every path?
 2. What does the round break? Look for a check moved after work it should guard, a fallible call before the step that schedules recovery, an early return that drops a result already computed, and a guarantee the code made before the round that it no longer makes. For a fix that changes validation, also look for any request, path, or value a legitimate caller could send that the code now rejects or newly accepts, beyond the input the finding names.
 3. Which additions since the first review could shrink, merge into one fix at a shared cause, or be reverted, while still resolving the findings the round addresses? Give each one's net change in lines.
 

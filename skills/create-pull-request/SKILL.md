@@ -78,7 +78,7 @@ The commands run and their results, and manual checks with what they showed, suc
 
 ## Risks and non-goals
 
-What could break, such as compatibility, migrations, performance, or security; the known limits of a deliberately simple approach, such as "scans the HTML with patterns rather than parsing it, so logos inside nested `<template>` elements are missed"; and what this PR deliberately does not do. Reviewers and `babysit-pr` judge comments against this section, so name each limit and non-goal plainly.
+What could break, such as compatibility, migrations, performance, or security; the known limits of a deliberately simple approach, such as "scans the HTML with patterns rather than parsing it, so logos inside nested `<template>` elements are missed"; and what this PR deliberately does not do. Reviewers and `ship-pr` judge findings against this section, so name each limit and non-goal plainly.
 ```
 
 In this format, include Summary and Verification. Include the other sections only when they have real content. A one-file fix usually needs only those two. Omit empty sections and unticked checkboxes.

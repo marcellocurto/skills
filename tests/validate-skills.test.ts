@@ -60,9 +60,9 @@ describe("skill references", () => {
   test("finds skills named singly and in lists", () => {
     expect(
       referencedSkillNames(
-        "Use the `tdd` skill when available. This skill runs the `implement-to-pr` and `babysit-pr` skills, then the `a`, `b`, or `c` skills.",
+        "Use the `tdd` skill when available. This skill runs the `implement-to-pr` and `code-review` skills, then the `a`, `b`, or `c` skills.",
       ).toSorted(),
-    ).toEqual(["a", "b", "babysit-pr", "c", "implement-to-pr", "tdd"]);
+    ).toEqual(["a", "b", "c", "code-review", "implement-to-pr", "tdd"]);
   });
 
   test("ignores code that is not named as a skill", () => {
