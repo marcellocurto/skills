@@ -29,7 +29,7 @@ When the Mobbin tools are not connected, or a call is refused, say so in one lin
 
 ## Inputs and outputs
 
-The **source** is whatever form the target arrives in: code the working directory renders, a screenshot, a design file, or a live page. Read it with whatever the environment offers. The user may also bring words (a complaint, a goal, a constraint) and references of their own (a screenshot, a Mobbin link, a product name, or a Mobbin collection). Their references set what the redesign aims at, with Mobbin screens still found beside them so the result is not a copy of one product.
+The **source** is whatever form the target arrives in: code the working directory renders, a screenshot, a design file, or a live page. Read it with whatever the environment offers. A screenshot or live page of a screen the working directory's code renders points at that code: find the screen in the code and treat the code as the source, using the screenshot to see what the user sees. The user may also bring words (a complaint, a goal, a constraint) and references of their own (a screenshot, a Mobbin link, a product name, or a Mobbin collection). Their references set what the redesign aims at, with Mobbin screens still found beside them so the result is not a copy of one product.
 
 The result goes back in the source's form:
 
@@ -37,7 +37,7 @@ The result goes back in the source's form:
 | --- | --- |
 | Code | edits to the code |
 | A design file the tool can write | a new frame beside the original |
-| An image, a live page, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
+| An image or live page the code doesn't render, or a design file the tool can only read | an HTML mockup in the product's palette, type, and spacing, screenshotted |
 
 Check that a design tool can write before promising a frame.
 
@@ -193,7 +193,7 @@ Applying a variation runs targeted mode from step 4, with its side as the chosen
 
 Run the `design-draft` skill to build, screenshot, and show mockups. It decides between the project's draft setup and standalone HTML. This section adds what a redesign needs, and it holds where the two differ:
 
-- **Route:** only a screen the working directory's code renders can be mounted in the project's draft setup. Any other source, such as an image or a design file the tool can only read, gets HTML even when the project has a setup, with the palette, type, and spacing you read from the source as its tokens.
+- **Route:** a screen the working directory's code renders, including one the user showed as a screenshot, is built in the project's draft setup when it has one. Only a source the code doesn't render, such as a screenshot of another app or a design file the tool can only read, gets HTML even when the project has a setup, with the palette, type, and spacing you read from the source as its tokens.
 - **Design decisions:** the references, the preserve list, and [references/taste.md](references/taste.md) are the brief for the `frontend-design` skill, which follows them wherever they set the direction.
 - **One draft each:** the baseline, each variation, and the result for an image source are separate drafts in the same topic folder.
 - **Screenshots:** take one full-page screenshot of each draft at the input's width, or at desktop width for a web screen with no fixed width. With Playwright's command, add `--full-page`.
