@@ -12,7 +12,7 @@ This skill decides whether a problem is real, how much harm it causes, and wheth
 It runs in one of four modes:
 
 - **Standalone,** when a person asks for the review: report to them as [REPORT.md](REPORT.md) describes, with its verdicts and its **Must fix** and **Suggestion** labels. Read that file only in this mode, or when a calling skill uses those labels.
-- **Review for another skill,** such as `babysit-pr` reviewing a new PR: return findings as under **Return to the caller**.
+- **Review for another skill,** such as `ship-pr` reviewing a new PR: return findings as under **Return to the caller**.
 - **Fix check for another skill:** check commits that fix earlier findings, as under **Fix check**, and return findings the same way.
 - **Final review for another skill:** review the whole change once more after its first fixes, as under **Final review**, and return findings the same way.
 
@@ -130,10 +130,10 @@ When you disagree with a verdict or its Outcome, you may supply counterevidence 
 
 ## Fix check
 
-A calling skill runs this after it commits fixes for earlier findings and before it pushes them. It gives you, besides what the brief needs:
+A calling skill runs this after it commits fixes for earlier findings, or a merge that resolves conflicts with the base branch, and before it pushes them. It gives you, besides what the brief needs:
 
-- the round's diff since the last reviewed commit, and every change since the first review. When those commits include a merge from the base branch, use `git log -p --no-merges <commit>..HEAD ^origin/<base>` instead of each diff, so the base branch's own changes stay out.
-- the findings and comments the round addresses, each with the reply it drafted
+- the round's diff since the last reviewed commit, and every change since the first review. When those commits include a merge from the base branch, use `git log -p --no-merges <commit>..HEAD ^origin/<base>` instead of each diff, so the base branch's own changes stay out, and add `git show --remerge-diff <merge>` for each merge commit, which shows how its conflicts were resolved.
+- the findings the round addresses, each with the fix the calling skill made for it
 - every earlier finding it rejected or accepted as a limit, with the reason
 
 Start one reviewer with all of it, and name its lenses, which it applies to the code the round adds: Correctness, Repository rules, Scenarios, and Simplicity, plus Security when that code touches a trust boundary, Blast radius when it alters a contract, and Rollout, Specification, or Tests when it meets their condition in step 3. Check its coverage and findings as in steps 4 to 6.
@@ -143,7 +143,7 @@ Start one reviewer with all of it, and name its lenses, which it applies to the 
 A calling skill runs this once per change, after it has settled the first review's findings and committed their fixes, and before it pushes them. A reviewer that saw none of the earlier work reads the whole change, then judges how that work was settled. Start one reviewer and brief it twice:
 
 1. With the brief for the whole change at the current head, and nothing about earlier reviews. It applies the Requirements and Correctness lenses, plus Security when the change touches a trust boundary.
-2. Once it returns, with the diff since the first review; the findings and comments the calling skill settled, with their outcomes and drafted replies; every finding it rejected, accepted as a limit, left unfixed, or dropped, with the reason; and the fix check's lenses, chosen as under **Fix check**, for the code added since the first review. Skip this brief when nothing was settled and no code was added since the first review.
+2. Once it returns, with the diff since the first review, built as under **Fix check** when it includes a merge from the base branch; every finding the calling skill settled, with its outcome and the fix or the reason; and the fix check's lenses, chosen as under **Fix check**, for the code added since the first review. Skip this brief when nothing was settled and no code was added since the first review.
 
 Give the second brief to the same agent, or to a new one on the same model with both briefs and the first stage's findings when the host can't continue it. Check its coverage and findings as in steps 4 to 6.
 
