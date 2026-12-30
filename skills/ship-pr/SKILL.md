@@ -35,9 +35,9 @@ Answer its questions from the conversation. When the conversation doesn't settle
 
 ## 2. First review
 
-Run `code-review` as a review for another skill on the PR's head. Give it the PR URL, the base branch, the head commit, the merge base, the requirements, and the validation results, and tell it that this conversation builds and fixes the PR through an agent, so its reviewers must be independent agents.
+Run `code-review` as a review for another skill on the PR's head. Give it the PR URL, the requirements, and the latest validation results, and tell it that this conversation builds and fixes the PR through an agent, so its reviewers must be independent agents. Give every later pass the same, as they stand when that pass starts.
 
-Decide each finding as FINDINGS.md describes, and record the outcomes before any fix starts.
+Decide each finding as FINDINGS.md describes, and record the decisions before any fix starts.
 
 ## 3. Fix
 
@@ -56,7 +56,7 @@ Skip the batch when nothing needs fixing and the test merge has no conflicts.
 
 ## 4. Final review
 
-Run `code-review` as a final review on the head the fixes produced, even when step 3 changed nothing. Give it what step 2 gave, plus the inputs its **Final review** section lists: the diff since the first review, and every first-review finding with its outcome and the fix or the reason. Decide its findings, and send the ones to fix to the implementation agent as in step 3.
+Run `code-review` as a final review on the head the fixes produced, even when step 3 changed nothing, with the inputs its **Final review** section lists, taken from the record. Decide its findings, and send the ones to fix to the implementation agent as in step 3.
 
 ## 5. Fix check
 
@@ -70,9 +70,10 @@ Before pushing, run `gh pr checks <number>`. It reports the checks on the PR's c
 
 After every push, including the ones this step makes, and once after step 6 when it pushed nothing:
 
-1. **Test-merge** as in step 3. When the base branch has moved and now conflicts, have the implementation agent merge it in and resolve the conflicts, run a fix check on the merge, and push.
-2. **Wait for checks** only when the PR has them. Use the host's pull-request watch when it has one, such as `watch_pull_request` in T3 Code, and end your turn until it wakes you; otherwise run `gh pr checks <number> --watch`. Decide each failing check under **Failing checks** in FINDINGS.md. For each one the PR caused, have the implementation agent fix it, run a fix check on the fix, and push. Once every check on the head has finished, stop the host's watch, with `unwatch_pull_request` in T3 Code.
-3. **Report** when the head has no conflicts with its base branch, every check on it has finished with each failure decided, and no question is open. Report at once when the PR is closed or merged.
+1. **Update the PR description:** with `gh pr edit`, add each accepted limit, trust assumption, and policy answer from the record that the description's risks and non-goals don't list yet, adding that section when the description has none. They wait until now so that the final review reads the PR without knowing how earlier findings were settled.
+2. **Test-merge** as in step 3. When the base branch has moved and now conflicts, have the implementation agent merge it in and resolve the conflicts, run a fix check on the merge, and push.
+3. **Wait for checks** only when the PR has them. Use the host's pull-request watch when it has one, such as `watch_pull_request` in T3 Code, and end your turn until it wakes you; otherwise run `gh pr checks <number> --watch`. Decide each failing check under **Failing checks** in FINDINGS.md. For each one the PR caused, have the implementation agent fix it, run a fix check on the fix, and push. Once every check on the head has finished, stop the host's watch, with `unwatch_pull_request` in T3 Code.
+4. **Report** when the head has no conflicts with its base branch, every check on it has finished with each failure decided, and no question is open. Report at once when the PR is closed or merged.
 
 ## Ask the user
 
@@ -83,7 +84,7 @@ The user may see nothing but the question, so make it stand alone: what happened
 - **Decision needed:** a finding depends on a product, design, or policy decision you can't make, as under **Policy questions** in FINDINGS.md.
 - **Architectural problem:** fixing a finding would change the PR's approach or scope. Name the root cause, the findings that point to it, and the change you recommend, and ask whether to make that change in this PR, accept the limit, or leave it for a separate change.
 - **Fixes don't converge:** a fix-check finding needs new logic to fix a security hole, data loss, a crash, a stuck job, or a wrong result on realistic input. Hold. Name the problem, its cause, and the unpushed commits, and ask whether to fix it and run one more fix check, or to revert the fix it sits in and leave the finding open.
-- **Review failed or incomplete:** `code-review` reports either, and says why: reviewers that returned nothing, a coverage gap, a finding no verifier answered, or a checkout that differs after its agents ran. Hold. Name the reviewers that failed, each gap with its lens and files, each unanswered finding, what differs in the checkout, and any unpushed commits. Ask whether to run the review again or accept the gaps, how to decide each unanswered finding, and what to keep of a checkout that differs. With accepted gaps, continue with the review's results, note the gaps with the pass in the record, and write the accepted lens and files in the PR's risks and non-goals with `gh pr edit`; the acceptance covers the same lens and files in later passes.
+- **Review failed or incomplete:** `code-review` reports either, and says why: reviewers that returned nothing, a coverage gap, a finding no verifier answered, or a checkout that differs after its agents ran. Hold. Name the reviewers that failed, each gap with its lens and files, each unanswered finding, what differs in the checkout, and any unpushed commits. Ask whether to run the review again or accept the gaps, how to decide each unanswered finding, and what to keep of a checkout that differs. With accepted gaps, continue with the review's results and note the gaps with the pass in the record; the acceptance covers the same lens and files in later passes.
 - **Reviewers disagree:** a final-review or fix-check finding comes back disputed after one exchange of counterevidence. Hold. Give the finding and each side's evidence.
 - **Conflict needs a choice:** the implementation agent reports that resolving a conflict means choosing between what the base branch now does and what the PR does. Hold. Describe both behaviors.
 - **Checks fail outside the PR:** a required check fails for a cause the PR did not introduce, after one rerun or because it fails the same way on the base branch. Give the check, the lines of its log that show the cause, and why the PR did not cause it. Ask whether to wait until it is fixed on the base branch, fix it in this PR, or finish with the check failing.
@@ -94,7 +95,7 @@ The user may see nothing but the question, so make it stand alone: what happened
 Write the report for someone who wants to understand how their codebase changed, not what the agents did. The review history stays in the record, and the report goes there too, as `report.md`. Use plain words, explain an internal name the first time it appears, and leave out empty parts:
 
 ```markdown
-## [#123](PR URL): the outcome in plain words
+## [#123](PR URL): the change in plain words
 
 Ready to merge, or what the user chose to leave open. What passed and what didn't run.
 

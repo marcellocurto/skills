@@ -1,10 +1,10 @@
 # Deciding findings
 
-`code-review` decides whether a finding is real, how much harm it causes, and whether the PR caused it. You decide what this PR does about it. Fixing every real finding can grow a PR indefinitely, so apply the fix bar and the review budget, and settle the rest with a recorded outcome. Confidence, severity, and a ready-made patch are not evidence.
+`code-review` decides whether a finding is real, how much harm it causes, and whether the PR caused it. You decide what this PR does about it. Fixing every real finding can grow a PR indefinitely, so apply the fix bar and the review budget, and settle the rest with a recorded decision. Confidence, severity, and a ready-made patch are not evidence.
 
 ## Each finding
 
-Give every finding one outcome, recorded as RECORD.md describes. Before fixing anything, compare the pass's findings with each other and with earlier passes' findings, and decide shared causes under **When findings share a cause**. Then decide each finding in this order:
+Give every finding one decision, recorded as RECORD.md describes. Before fixing anything, compare the pass's findings with each other and with earlier passes' findings, and decide shared causes under **When findings share a cause**. Then decide each finding in this order:
 
 1. **Settle what the verifier didn't.** A confirmed finding is settled: the verifier checked that it is real, that the PR caused it, and how it relates to the requirements. Settle a disputed first-review finding yourself, from each side's evidence and the code, and the final review judges how you settled it:
    - Reject it when it misreads the code or has no support.
@@ -37,7 +37,7 @@ A finding that meets only the third condition is a structural or minor problem, 
 - **A Tests finding that asks for a new test:** it names a realistic regression in behavior that users or callers rely on, in code the PR changes, that the existing tests would pass. Don't add a test for an implementation detail, wording, static content, or non-critical configuration, or for a case another test already covers.
 - **A Tests finding about a test the PR adds, changes, or removes:** repair the test, restore the protection it lost, or cut it, whichever the finding's evidence supports. Don't answer it by adding tests beside a weak one.
 
-For a real problem below the bar, choose the first sufficient response, and record it as the finding's outcome:
+For a real problem below the bar, choose the first sufficient response, and record it as the finding's decision:
 
 1. An operational step the record can name, such as running a backfill, ordering a deploy, or draining old workers.
 2. A simpler behavior that avoids the case, such as disabling a control while its request runs, or re-reading after a change instead of tracking which answer arrived last.
@@ -47,14 +47,14 @@ For a real problem below the bar, choose the first sufficient response, and reco
 
 ## Policy questions
 
-Policy-dependent findings include deploy and rollback compatibility, old clients or workers, rows awaiting a backfill, and acceptable races. Apply settled policy as in step 1. Otherwise ask the user once, under **Decision needed** in SKILL.md, record the answer in the PR's risks and non-goals with `gh pr edit`, and quote it to reject later findings on the same policy. When you reject a security finding because of a trust assumption the instructions don't record, record that assumption there too, with the reason it holds, such as "Missing rate limiting is not a finding: the API gateway enforces it."
+Policy-dependent findings include deploy and rollback compatibility, old clients or workers, rows awaiting a backfill, and acceptable races. Apply settled policy as in step 1. Otherwise ask the user once, under **Decision needed** in SKILL.md, and quote the answer to reject later findings on the same policy. When you reject a security finding because of a trust assumption the instructions don't record, write that assumption under **Limits and assumptions** in the record, with the reason it holds, in words that fit the PR description, such as "The endpoint has no rate limit of its own because the API gateway enforces one."
 
 ## When findings share a cause
 
 Two findings share a cause when they are symptoms of the same problem, when fixing one would undo or conflict with another, when their fixes add special cases, flags, or guards around the same code, or when the same area draws a new finding in each pass. Decide once for the cause, as soon as the second finding appears, instead of patching each symptom:
 
-- **Fix the cause** when it is a design flaw: state owned in two places, a rule each call site must remember, an invariant the types should enforce, a lifecycle or concurrency model that does not fit, or a data model that does not match the domain. Make it one contained change within the PR's intent, and record that shared fix as each finding's outcome.
-- **Accept the limit** when the cause is a deliberately simple approach, such as a heuristic, a pattern scan instead of a parser, or a best-effort lookup, and the findings are rare cases it misses that cause no security hole, data loss, crash, stuck job, or wrong result on realistic input. Write the limit into the PR description's risks and non-goals with `gh pr edit`, or into a code comment where the approach lives, and link it as each finding's outcome. Reject later findings that only hit the same limit with that link.
+- **Fix the cause** when it is a design flaw: state owned in two places, a rule each call site must remember, an invariant the types should enforce, a lifecycle or concurrency model that does not fit, or a data model that does not match the domain. Make it one contained change within the PR's intent, and record that shared fix as each finding's decision.
+- **Accept the limit** when the cause is a deliberately simple approach, such as a heuristic, a pattern scan instead of a parser, or a best-effort lookup, and the findings are rare cases it misses that cause no security hole, data loss, crash, stuck job, or wrong result on realistic input. Write the limit under **Limits and assumptions** in the record, or into a code comment where the approach lives, and cite it in each finding's decision. Reject later findings that only hit the same limit by citing it too.
 - **Ask** under **Architectural problem** in SKILL.md when fixing the cause would change the PR's approach or scope.
 
 ## Fix-check findings
