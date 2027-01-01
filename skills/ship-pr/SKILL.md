@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: Implement a GitHub issue or agreed request as a pull request, or take over an open PR, verify it against an explicit goal checklist, review it with a parallel three-model council, fix what meets a high bar, confirm CI and merge readiness, and return a clear report written by Gemini Neon. Use when the user asks to ship an issue or change end to end, or to review and finish an open PR. To only build and open a PR without independent review, use `implement-to-pr`.
+description: Implement a GitHub issue or agreed request as a pull request, ship existing local branch work, or take over an open PR, verify it against an explicit goal checklist, review it with a parallel three-model council, fix what meets a high bar, confirm CI and merge readiness, and return a clear report written by Gemini Neon. Use when the user asks to ship an issue, agreed change, or existing local work end to end, or to review and finish an open PR. To only build and open a PR without independent review, use `implement-to-pr`.
 ---
 
 # Ship PR
@@ -35,7 +35,9 @@ For an open PR the user names: check it out with `gh pr checkout` (record the ba
 4. Return an **item-by-item checklist status with proof**, plus **raw, uncompressed** out-of-scope **Noticed** notes it encountered (skip polishing them into a final report; Gemini Neon writes the final list).
 5. Return any ambiguous product, design, or policy question instead of guessing. Answer from the conversation or ask the user with the host's question tool, update the Goal Checklist with any requirement decision, and continue the same Opus agent (in T3 Code, use `t3_thread_send` on its `childThreadId`).
 
-**Orchestrator Goal Audit (mandatory before review, for both new work and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review (committing and validating its changes on the branch before Step 3 pins the head), and record genuinely unavailable checks for the final report instead of looping on them.
+**Existing local work, no PR yet:** still delegate to `Claude Opus 5.6` at high effort—never skip the implementer. Explicitly name which existing local commits and uncommitted changes are **in scope** (so the `implement-to-pr` and `create-pull-request` skills own and commit them instead of stopping on unclear ownership). Instruct Opus to inspect the current diff against the Goal Checklist first (skipping upfront planning for parts already built), finish or tighten anything missing or rough, directly prove every checklist item, and open the ready-for-review PR.
+
+**Orchestrator Goal Audit (mandatory before review, for new work, existing local work, and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review (committing and validating its changes on the branch before Step 3 pins the head), and record genuinely unavailable checks for the final report instead of looping on them.
 
 **Open PR takeover:** start the Opus 5.6 implementation agent when the Goal Audit finds missing work or Step 4 needs fixes, instructing it to make only the changes you send.
 
