@@ -1,4 +1,4 @@
 interface:
   display_name: "Ship PR"
-  short_description: "Build or take over a PR, review it in fixed passes, and leave it ready to merge"
-  default_prompt: "Use $ship-pr to build this, open a pull request, review it with independent agents, fix what qualifies, and leave it ready to merge."
+  short_description: "Build or take over a PR, review it with a three-model council, and leave it ready to merge"
+  default_prompt: "Use $ship-pr to build this against a goal checklist, review it with the three-model council, fix what qualifies, and leave it ready to merge."

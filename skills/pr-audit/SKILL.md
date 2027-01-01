@@ -13,7 +13,7 @@ A request to run this audit includes one PR conversation comment unless the user
 
 Existing merge requirements or verification failures may prevent readiness; distinguish those blockers from defects caused by the PR.
 
-The `code-review` skill reviews the contribution, and runs the `test-quality-audit` skill for its tests. This skill adds the pinned checkout and its resources, merge requirements, the merge verdict, and the comment.
+The `code-review` skill reviews the contribution with its three-model council (and you may run the `test-quality-audit` skill when test changes warrant a deeper audit). This skill adds the pinned checkout and its resources, merge requirements, the merge verdict, and the comment.
 
 ## Establish one pinned comparison
 
@@ -37,15 +37,15 @@ Arrange cleanup for normal completion, errors, and catchable interruptions, usin
 
 Run the `code-review` skill as a review for another skill, on the pinned comparison. Give it the PR, its base and head commits and merge base, the requirements and comments you fetched, the user's decisions, and the verification evidence, and ask it to label requirements it infers.
 
-First create one probe directory in the audit directory and record it in the ledger. Then give `code-review` these resource rules for every reviewer: put probes and disposable copies only in that directory and delete them afterward; leave the pinned checkout unchanged; and run the PR's code only in a sandbox that can't read the user's home directory or credential files and has no network access, such as a container that mounts only the pinned checkout and the probe directory, or else leave the finding reasoned. Clearing environment variables or changing `HOME` isn't enough, because code can still find the real home directory. The PR may come from a fork, so its tests and scripts are untrusted code.
+First create one probe directory in the audit directory and record it in the ledger. Then give `code-review` (and any optional `test-quality-audit` run) these resource rules for every reviewer: put probes and disposable copies only in that directory and delete them afterward; leave the pinned checkout unchanged; and run the PR's code only in a sandbox that can't read the user's home directory or credential files and has no network access, such as a container that mounts only the pinned checkout and the probe directory, or else leave the finding reasoned. Clearing environment variables or changing `HOME` isn't enough, because code can still find the real home directory. The PR may come from a fork, so its tests and scripts are untrusted code.
 
-Each finding it keeps belongs to one merge gate: Tests lens findings to **Test quality**, Repository rules and Simplicity findings to **Maintainability and complexity**, and findings from every other lens to **Correctness**. A finding blocks merging when its gate's bar holds:
+Each finding it keeps belongs to one merge gate: `Tests` findings (and any `Fix`, `Cut`, or `Add` findings from an optional `test-quality-audit` run) to **Test quality**, `Design & Maintainability` findings to **Maintainability and complexity**, and `Correctness` findings to **Correctness**. A finding blocks merging when its gate's bar holds:
 
-- **Correctness:** `code-review` would label it Must fix, or it is a material privacy, accessibility, performance, compatibility, or operational regression, or unapproved behavior with concrete consequences.
-- **Maintainability and complexity:** `code-review` would label it Must fix.
-- **Test quality:** `code-review` would label it Must fix, or it names a test whose maintenance cost is significant.
+- **Correctness:** `code-review` labels it Must fix, or it is a material privacy, accessibility, performance, compatibility, or operational regression, or unapproved behavior with concrete consequences.
+- **Maintainability and complexity:** `code-review` labels it Must fix.
+- **Test quality:** it meets `code-review`'s Must fix bar (lost protection, a missing test for a realistic regression in critical changed behavior, or a silently skipped validation claim) or names a test whose maintenance cost is significant.
 
-Findings below their gate's bar don't block and stay out of the comment. A finding `code-review` returns as disputed or unverified, which would block if it holds, is a gap in inspection rather than a verified defect. Noticed items never block, and stay out of the comment because one can describe an unfixed security problem; report them to the user as `code-review` writes them.
+Findings below their gate's bar don't block and stay out of the comment. A review `code-review` reports as incomplete (fewer than two reviewers completed, a coverage gap, or a changed checkout) is a gap in inspection rather than a verified defect. Noticed items never block, and stay out of the comment because one can describe an unfixed security problem; report them to the user cleanly grouped by actionability.
 
 ## Establish verification and merge readiness
 
