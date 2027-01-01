@@ -10,7 +10,7 @@ Take a request or an open pull request to a reviewed, conflict-free PR ready for
 **Roles:**
 - **You (orchestrator):** own the user's goal from start to finish. Lock the acceptance checklist, verify the implementation against every item before and after review, run the `code-review` skill, enforce the fix bar and scope-creep guard, and confirm live GitHub readiness.
 - **Implementation agent (`Claude Opus 5.6`, high effort):** builds the change using the `implement-to-pr` skill and makes every code fix. Keeping authorship separate keeps your context on the user's goal and lets you judge findings without defending the code.
-- **Review council (`code-review` skill):** `Claude Opus 5.6`, `Gemini Neon`, and `GPT-6.3 Astra` at high effort, all reviewing the full change in parallel against the same unified rubric.
+- **Review (`code-review` skill):** reviews the pinned change independently for another skill and runs targeted fix checks when needed.
 - **Final writer (`Gemini Neon`, high effort):** writes the final handback report and **Noticed, not done** list from the raw inputs.
 
 ## Permissions and guardrails
@@ -35,13 +35,13 @@ For an open PR the user names: check it out with `gh pr checkout` (record the ba
 4. Return an **item-by-item checklist status with proof**, plus **raw, uncompressed** out-of-scope **Noticed** notes it encountered (skip polishing them into a final report; Gemini Neon writes the final list).
 5. Return any ambiguous product, design, or policy question instead of guessing. Answer from the conversation or ask the user with the host's question tool, update the Goal Checklist with any requirement decision, and continue the same agent.
 
-**Orchestrator Goal Audit (mandatory before review, for both new work and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review, and record genuinely unavailable checks for the final report instead of looping on them.
+**Orchestrator Goal Audit (mandatory before review, for both new work and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review (committing and validating its changes on the branch before Step 3 pins the head), and record genuinely unavailable checks for the final report instead of looping on them.
 
 **Open PR takeover:** start the Opus 5.6 implementation agent when the Goal Audit finds missing work or Step 4 needs fixes, instructing it to make only the changes you send.
 
-## 3. Three-model council review
+## 3. Independent review
 
-Run the `code-review` skill as a review for another skill on the PR's head. Pass the PR URL, the Goal Checklist, the PR description's risks and non-goals, and the latest validation/proof results. All three models (`Claude Opus 5.6`, `Gemini Neon`, and `GPT-6.3 Astra` at high effort) review the full diff in parallel against the same unified rubric.
+Run the `code-review` skill as a review for another skill on the pinned, validated local `HEAD` (after any Goal Audit additions are committed). Pass the PR URL, base remote/commit and local head commit, the Goal Checklist, the PR description's risks and non-goals, and the latest validation/proof results.
 
 ## 4. Decide, fix, and re-verify
 
@@ -68,10 +68,10 @@ Send one focused batch to the same Opus 5.6 agent (to keep its context): the upd
 
 **Scope-creep circuit breaker:** if fixes start growing the PR meaningfully, adding new state/flags to chase narrow edge cases, or altering the agreed approach, stop and ask the user before adding more complexity.
 
-**Re-check the Goal Checklist and run a targeted fix check:**
+**Re-check the Goal Checklist and run a targeted fix check (budget: at most one targeted fix check for Step 4, and at most one more in Step 5 for a late non-trivial CI fix or conflict merge—ask the user before running any further check):**
 - Confirm every item on the Goal Checklist still holds after the fixes—a review fix must never quietly undo an agreed requirement.
 - If this step added non-trivial code changes or resolved a merge conflict, run `code-review`'s **Targeted fix check** (one independent non-Opus reviewer at high effort, passing the pinned base remote/commit) on just the fix commits, collecting any raw **Noticed** items it returns. Skip it when nothing was fixed or fixes were trivial.
-- If the targeted fix check reports a serious defect: apply it directly only when it prescribes an exact minimal replacement or revert without new logic; otherwise stop and ask the user instead of starting another review loop. Non-serious findings go into **Noticed, not done**.
+- If the targeted fix check reports a serious defect: when it prescribes an exact minimal replacement or revert without new logic, have Opus apply it, re-validate, commit locally, and re-check affected Goal Checklist items before pushing; otherwise stop and ask the user instead of starting another review loop. Non-serious findings go into **Noticed, not done**.
 
 ## 5. Push, CI, and live gate check
 
@@ -80,13 +80,13 @@ Repeat this cycle after every push (including CI fixes and late base-branch upda
 1. **Push** once if there are local commits.
 2. **Update the PR description** (`gh pr edit`) if any accepted limits, trust assumptions, or user decisions should be added under Risks and non-goals—staying within the target repository's PR template (as in the `create-pull-request` skill) and keeping internal review details off GitHub.
 3. **Wait for CI** only when the PR has checks (`gh pr checks <number>`). Use `watch_pull_request` in T3 Code and end your turn until woken (or `gh pr checks <number> --watch` elsewhere). Before classifying any failed check, read its failed logs (`gh run view <run-id> --log-failed` for GitHub Actions) and compare with the same check on `<base>`'s latest commit (`gh run list --branch <base> --workflow <workflow>`):
-   - **PR caused it:** have Opus fix it, re-check affected Goal Checklist items, run a targeted fix check if the fix is non-trivial, and push. Stop and ask the user if two fix rounds leave the same check failing.
+   - **PR caused it:** have Opus fix it, validate, re-check affected Goal Checklist items, run the single Step 5 targeted fix check only if the fix is non-trivial and the budget allows, and push. Cap PR-caused CI fixes at **two rounds total across all failing checks** (even if fixing one exposes another), then stop and ask the user.
    - **Flaky or infrastructure:** rerun once (`gh run rerun <run-id> --failed`). If it fails again outside the PR, or if it belongs to an external CI provider that cannot be rerun this way, treat it as failing outside the PR.
    - **Failing outside the PR** (already failing the same way on `<base>` or external infra): leave it out of this PR; ask the user if it is a required check blocking merge, otherwise disclose it in the report.
    - Stop watching (`unwatch_pull_request` in T3 Code) before handing back or asking a question.
 4. **Live GitHub gate check:** confirm on GitHub that the PR is open, mergeable, not draft or `WIP:`, auto-merge is off, required checks are green, and the remote head SHA matches the reviewed and validated commit. Check whether the base branch moved:
-   - If it now conflicts, have Opus merge `<base-remote>/<base>` in, re-check affected Goal Checklist items, validate, run a targeted fix check, and push.
-   - If it is `BEHIND` without conflicts and branch protection requires an up-to-date branch, merge `<base-remote>/<base>` in, validate, and push (no targeted fix check needed for a conflict-free merge).
+   - If it now conflicts, run `git fetch <base-remote> <base>`, have Opus merge `<base-remote>/<base>` in, validate, re-check affected Goal Checklist items, run the Step 5 targeted fix check if the budget allows (else ask the user), and push.
+   - If it is `BEHIND` without conflicts and branch protection requires an up-to-date branch, run `git fetch <base-remote> <base>`, merge `<base-remote>/<base>` in, validate, re-check affected Goal Checklist items, and push (no targeted fix check needed for a conflict-free merge).
 
 ## Asking the user and WIP on pushback
 

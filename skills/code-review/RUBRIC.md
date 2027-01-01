@@ -53,7 +53,7 @@ Instructions for every read-only reviewer in the `code-review` council. Review t
 
 Return three short sections:
 
-- **Checked:** confirmation that you read all changed files (or name any file/area you could not inspect and why).
+- **Checked:** list the changed files you inspected (or directory paths when you read every changed file inside them), plus any changed file or area you skipped and why.
 - **Findings:** numbered list. For each finding give:
   - **Title** (`path/to/file.ts:42` · Category: `Correctness` | `Design & Maintainability` | `Tests` · Severity: `Must fix` | `Minor`)
   - **Problem & Trigger:** what goes wrong and when (or for design/rules, which future change gets harder or which exact rule is broken).

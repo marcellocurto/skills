@@ -43,7 +43,7 @@ Each finding it keeps belongs to one merge gate: `Tests` findings (and any `Fix`
 
 - **Correctness:** `code-review` labels it Must fix, or it is a material privacy, accessibility, performance, compatibility, or operational regression, or unapproved behavior with concrete consequences.
 - **Maintainability and complexity:** `code-review` labels it Must fix.
-- **Test quality:** `code-review` labels it Must fix, or it names a test whose maintenance cost is significant.
+- **Test quality:** it meets `code-review`'s Must fix bar (lost protection, a missing test for a realistic regression in critical changed behavior, or a silently skipped validation claim) or names a test whose maintenance cost is significant.
 
 Findings below their gate's bar don't block and stay out of the comment. A review `code-review` reports as incomplete (fewer than two reviewers completed, a coverage gap, or a changed checkout) is a gap in inspection rather than a verified defect. Noticed items never block, and stay out of the comment because one can describe an unfixed security problem; report them to the user cleanly grouped by actionability.
 
