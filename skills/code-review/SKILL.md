@@ -15,7 +15,7 @@ Review one exact change and report the real problems it introduces or worsens. T
 
 ## 1. Pin the change and gather context
 
-Pin the exact pull request, branch, commit range, or working changes. When none is named, review the current branch against the default branch plus uncommitted changes. Record the base commit, head commit, and merge base, and review `git diff <merge-base>..<head>` with its commit list (for working changes, include staged, unstaged, and relevant untracked files).
+Pin the exact pull request, branch, commit range, or working changes. When none is named, review the current branch against the default branch plus uncommitted changes. Record the base repository/remote, base commit, head commit, and merge base, and review `git diff <merge-base>..<head>` with its commit list (for working changes, include staged, unstaged, and relevant untracked files). Recalculate the merge base before every later pass, because merging the base branch moves it.
 
 Record the checkout's branch, `HEAD`, `git status --porcelain --untracked-files=all`, and `git diff HEAD | git hash-object --stdin` before starting reviewers, and compare after they return. If anything differs, leave the checkout alone and report the review incomplete with what changed.
 
@@ -53,16 +53,17 @@ Exclude author justifications and your own suspicions about where bugs live; rev
 - applicable repository instruction files, root `REVIEW.md` (from the merge base), and relevant ADRs
 - validation and proof results (what passed, what failed, what did not run, and what was proved directly)
 - any resource/sandbox rules passed by a calling skill (such as where temporary probes may run)
-- the full text of [RUBRIC.md](RUBRIC.md), unreworded (when the diff edits this skill, pass the merge-base version of `RUBRIC.md` from outside the checkout)
+- the full text of [RUBRIC.md](RUBRIC.md), unreworded. When the diff edits this skill, pass the merge-base version of `RUBRIC.md` from outside the checkout—or, if `RUBRIC.md` is new or renamed in the diff, use the trusted installed instructions or the merge-base equivalent so the change cannot direct its own review.
 
 For adversarial or tear-it-apart requests, add one paragraph summarizing what the change is meant to accomplish (marking inferred parts). To challenge the product intent itself, use the `relentless-review` skill instead.
 
 ## 3. Synthesize and verify against the code
 
-Wait for all reviewers to finish, then check their output directly against the code and requirements:
+Wait for all reviewers to finish, check their coverage, then verify their leads directly against the code and requirements:
 
-- **Merge duplicates and shared causes**, noting how many models raised each point (`3/3`, `2/3`, `1/3`). Cross-model agreement raises priority, and every finding still gets verified against the code before keeping it.
-- **Verify every lead directly in the code** rather than spawning a separate verifier pass. Drop findings that misread the code, are already handled by framework defaults or upstream callers, contradict a user decision, add speculative hardening for impossible inputs, or reflect unstated style preferences.
+- **Check coverage:** compare each completed reviewer's `Checked` list against the pinned diff's files. If a reviewer skipped or omitted changed files, rerun that reviewer once limited to the missed files. Report any remaining unread files as a coverage gap; a material file left unread by all reviewers (or any material coverage gap) makes the review incomplete.
+- **Merge duplicates and shared causes**, noting how many completed council models raised each point (such as `3/3`, `2/3`, `1/3`—omit agreement ratios for single-reviewer targeted checks). Cross-model agreement raises priority, and every finding still gets verified against the code before keeping it.
+- **Verify every lead directly in the code** rather than spawning a separate verifier pass. Drop findings that misread the code, are already handled by framework defaults or upstream callers, are settled by a user decision that explicitly accepted the harm they name, add speculative hardening for impossible inputs, or reflect unstated style preferences. Keep a finding when a user-approved requirement or approach causes a larger or unconsidered harm (such as security or data loss), and name the conflict so the user can decide.
 - **Separate pre-existing issues:** problems the change neither introduces nor worsens move to **Noticed**, never into findings. Discard a `Noticed` item only if it misreads the code.
 - **Classify kept findings** into one category and severity:
   - Categories: **Correctness** (requirements, bugs, races, security, rollout, blast radius), **Design & Maintainability** (architecture, composition, abstractions, succinct style, repository rules, ADRs), or **Tests** (lost protection, weak/redundant tests, missing tests for critical regressions).
@@ -75,7 +76,7 @@ Finding nothing material is a valid result. Do not invent minor observations to 
 
 When a calling skill asks to verify committed fixes or a conflict-resolving merge, start **one** independent read-only reviewer at high effort on a model that did not write the fixes (Gemini Neon or GPT-6.3 Astra when Opus wrote the fixes). Give it:
 
-- the diff since the last reviewed commit (`git log -p --no-merges <commit>..HEAD ^origin/<base>` plus `git show --remerge-diff <merge>` when a base merge is included)
+- the diff since the last reviewed commit (`git log -p --no-merges <commit>..HEAD ^<base-ref>` using the pinned base remote/commit, plus `git show --remerge-diff <merge>` when a base merge is included)
 - the findings those commits address and what was changed for each
 - the requirements/goal checklist, validation results, and [RUBRIC.md](RUBRIC.md)
 
@@ -89,8 +90,8 @@ Verify any findings directly against the code and return them under **Return to 
 
 Return to the calling skill:
 
-- which models completed, any missing model or coverage gap, whether the review ran locally, and any checkout differences
-- each kept finding with its category, severity (`Must fix` | `Minor`), agreement count (`3/3`, `2/3`, `1/3`), anchor (`path:line`), problem and trigger, evidence (`reproduced` | `reasoned`), and focused fix
+- which models completed (including any substitutes), any missing model or coverage gap, whether the review is incomplete or ran locally, and any checkout differences
+- each kept finding with its category, severity (`Must fix` | `Minor`), agreement count when multiple council reviewers ran (omit for single-reviewer targeted checks), anchor (`path:line`), problem and trigger, evidence (`reproduced` | `reasoned`), and focused fix
 - each dropped lead with a brief reason
 - the **raw** `Noticed` items from all reviewers (preserved with their code paths, triggers, evidence, and rough fix sizes so the caller can synthesize them cleanly)
 
@@ -102,12 +103,12 @@ Follow a root `REVIEW.md`'s ordering or minor-finding limits when present, while
 **Change:** Two or three plain sentences on what the change does and why.
 
 **Scope:** `base..head` (N commits), or working changes
-**Reviewers:** Opus 5.6, Gemini Neon, Astra 6.3 (high effort)
+**Reviewers:** actual models that completed, including substitutes (e.g., `Opus 5.6, Gemini Neon, Astra 6.3 — high effort`)
 **Verdict:** Approved | Changes requested | Blocked
 
 ## Must fix
 
-1. **Short plain title** (`path/to/file.ts:42` · Category · 2/3 models) — What happens, how this change causes it, and who hits it. The focused fix.
+1. **Short plain title** (`path/to/file.ts:42` · Category · `2/3` models when multiple ran) — What happens, how this change causes it, and who hits it. The focused fix.
 
 ## Minor
 
@@ -122,4 +123,4 @@ Pre-existing issues encountered along the way, grouped under **Fix now**, **Wort
 Missing reviewers, unverified areas, local-only passes, or checkout differences, and whether they affect the verdict.
 ```
 
-Set **Verdict** to **Changes requested** if any `Must fix` finding remains, **Blocked** if missing context, a changed checkout, or fewer than two reviewers makes approval unsafe, and **Approved** otherwise. End by confirming the review left the checkout unchanged (or naming what differed).
+Set **Verdict** to **Changes requested** if any `Must fix` finding remains, **Blocked** if missing context, a material coverage gap, a changed checkout, or fewer than two reviewers makes approval unsafe, and **Approved** otherwise. End by confirming the review left the checkout unchanged (or naming what differed).
