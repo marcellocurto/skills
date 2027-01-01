@@ -1,0 +1,3 @@
+interface:
+  display_name: "Test Quality Audit"
+  short_description: "Audit tests with a three-model council and return a numbered Cut, Fix, and Add plan"
