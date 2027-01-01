@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: Implement a GitHub issue or agreed request as a pull request, or take over an open PR, verify it against an explicit goal checklist, review it with a parallel three-model council, fix what meets a high bar, confirm CI and merge readiness, and return a clear report written by Gemini Neon. Use when the user asks to ship an issue or change end to end, or to review and finish an open PR. To only build and open a PR without independent review, use `implement-to-pr`.
+description: Implement a GitHub issue or agreed request as a pull request, ship existing local branch work, or take over an open PR, verify it against an explicit goal checklist, review it with a parallel three-model council, fix what meets a high bar, confirm CI and merge readiness, and return a clear report written by Gemini Neon. Use when the user asks to ship an issue, agreed change, or existing local work end to end, or to review and finish an open PR. To only build and open a PR without independent review, use `implement-to-pr`.
 ---
 
 # Ship PR
@@ -21,9 +21,9 @@ Take a request or an open pull request to a reviewed, conflict-free PR ready for
 
 ## 1. Lock the Goal Checklist
 
-Before building or reviewing, distill the linked issue, the full agreed request, and every user decision, constraint, and non-goal from the conversation into a crisp, numbered **Goal Checklist** of concrete user-visible or caller-visible outcomes (quoting user decisions verbatim). Whenever the user answers a question or adjusts requirements later in the run, update the Goal Checklist verbatim and pass the updated version to every subsequent agent.
+Before building or reviewing, distill the linked issue, the full agreed request, and every user decision, constraint, and non-goal from the conversation into a crisp, numbered **Goal Checklist** of concrete user-visible or caller-visible outcomes (quoting user decisions verbatim). Whenever the user answers a question or adjusts requirements later in the run, update the Goal Checklist verbatim and pass the updated version to every subsequent agent. In T3 Code, if context compacts mid-run, use `t3_thread_read` on this thread (and completed delegate threads) before the Goal Audit, review, or final report to recover the verbatim Goal Checklist, user decisions, and raw `Noticed` notes rather than relying on a compacted summary.
 
-For an open PR the user names: check it out with `gh pr checkout` (record the base repository's remote—pushes for a fork PR go to the fork's branch), confirm auto-merge is off, and build the Goal Checklist from the user's instructions, the linked issue, the PR description, and its commits, in that priority order.
+For an open PR the user names: check it out with `gh pr checkout` (record the base repository's remote—pushes for a fork PR go to the fork's branch), read its state with `pull_request_read` in T3 Code (or `gh pr view`), confirm auto-merge is off, and build the Goal Checklist from the user's instructions, the linked issue, the PR description, and its commits, in that priority order.
 
 ## 2. Build and prove (Opus 5.6, high effort)
 
@@ -33,9 +33,11 @@ For an open PR the user names: check it out with `gh pr checkout` (record the ba
 2. For larger or multi-subsystem tasks (roughly more than five checklist items or spanning multiple layers), map its plan against the Goal Checklist before editing so nothing is dropped.
 3. Prove every checklist item directly (before/after repro, repo checks, running the app/browser with screenshots for UI changes) and delete temporary repro scripts unless they clear the repo's permanent testing bar.
 4. Return an **item-by-item checklist status with proof**, plus **raw, uncompressed** out-of-scope **Noticed** notes it encountered (skip polishing them into a final report; Gemini Neon writes the final list).
-5. Return any ambiguous product, design, or policy question instead of guessing. Answer from the conversation or ask the user with the host's question tool, update the Goal Checklist with any requirement decision, and continue the same agent.
+5. Return any ambiguous product, design, or policy question instead of guessing. Answer from the conversation or ask the user with the host's question tool, update the Goal Checklist with any requirement decision, and continue the same Opus agent (in T3 Code, use `t3_thread_send` on its `childThreadId`).
 
-**Orchestrator Goal Audit (mandatory before review, for both new work and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review (committing and validating its changes on the branch before Step 3 pins the head), and record genuinely unavailable checks for the final report instead of looping on them.
+**Existing local work, no PR yet:** still delegate to `Claude Opus 5.6` at high effort—never skip the implementer. Explicitly name which existing local commits and uncommitted changes are **in scope** (so the `implement-to-pr` and `create-pull-request` skills own and commit them instead of stopping on unclear ownership). Instruct Opus to inspect the current diff against the Goal Checklist first (skipping upfront planning for parts already built), finish or tighten anything missing or rough, directly prove every checklist item, and open the ready-for-review PR.
+
+**Orchestrator Goal Audit (mandatory before review, for new work, existing local work, and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review (committing and validating its changes on the branch before Step 3 pins the head), and record genuinely unavailable checks for the final report instead of looping on them.
 
 **Open PR takeover:** start the Opus 5.6 implementation agent when the Goal Audit finds missing work or Step 4 needs fixes, instructing it to make only the changes you send.
 
@@ -64,7 +66,7 @@ git fetch <base-remote> <base>
 git merge-tree --write-tree --name-only --no-messages <base-remote>/<base> HEAD
 ```
 
-Send one focused batch to the same Opus 5.6 agent (to keep its context): the updated Goal Checklist, the findings to fix, any base-branch merge to resolve conflicts, and the checks to rerun. Never run it while reviewers are reading the checkout. Opus fixes, proves each fix, validates, commits locally without pushing, and returns what changed plus any raw out-of-scope **Noticed** notes encountered during fixing.
+Send one focused batch to the same Opus 5.6 agent (in T3 Code, resume its `childThreadId` with `t3_thread_send` to keep its context; keep reviews and targeted fix checks as fresh `delegate_task` runs): the updated Goal Checklist, the findings to fix, any base-branch merge to resolve conflicts, and the checks to rerun. Never run it while reviewers are reading the checkout. Opus fixes, proves each fix, validates, commits locally without pushing, and returns what changed plus any raw out-of-scope **Noticed** notes encountered during fixing.
 
 **Scope-creep circuit breaker:** if fixes start growing the PR meaningfully, adding new state/flags to chase narrow edge cases, or altering the agreed approach, stop and ask the user before adding more complexity.
 
@@ -77,14 +79,14 @@ Send one focused batch to the same Opus 5.6 agent (to keep its context): the upd
 
 Repeat this cycle after every push (including CI fixes and late base-branch updates). Stop and report immediately if the PR is closed or merged.
 
-1. **Push** once if there are local commits.
+1. **Push** once if there are local commits (in T3 Code, ensure the PR is linked via `pull_request_create` or `link_pull_request`).
 2. **Update the PR description** (`gh pr edit`) if any accepted limits, trust assumptions, or user decisions should be added under Risks and non-goals—staying within the target repository's PR template (as in the `create-pull-request` skill) and keeping internal review details off GitHub.
-3. **Wait for CI** only when the PR has checks (`gh pr checks <number>`). Use `watch_pull_request` in T3 Code and end your turn until woken (or `gh pr checks <number> --watch` elsewhere). Before classifying any failed check, read its failed logs (`gh run view <run-id> --log-failed` for GitHub Actions) and compare with the same check on `<base>`'s latest commit (`gh run list --branch <base> --workflow <workflow>`):
+3. **Wait for CI** only when the PR has checks (use T3 Code's `pull_request_read` / `watch_pull_request` / `ci_logs` / `ci_rerun` when available, falling back to `gh` for unsupported actions or non-T3 hosts). In T3 Code, call `watch_pull_request` and end your turn until woken (or `gh pr checks <number> --watch` elsewhere). Before classifying any failed check, read its failed logs (`ci_logs`, or `gh run view <run-id> --log-failed`) and compare with the same check on `<base>`'s latest commit (`gh run list --branch <base> --workflow <workflow>`):
    - **PR caused it:** have Opus fix it, validate, re-check affected Goal Checklist items, run the single Step 5 targeted fix check only if the fix is non-trivial and the budget allows, and push. Cap PR-caused CI fixes at **two rounds total across all failing checks** (even if fixing one exposes another), then stop and ask the user.
-   - **Flaky or infrastructure:** rerun once (`gh run rerun <run-id> --failed`). If it fails again outside the PR, or if it belongs to an external CI provider that cannot be rerun this way, treat it as failing outside the PR.
+   - **Flaky or infrastructure:** rerun once (`ci_rerun`, or `gh run rerun <run-id> --failed`). If it fails again outside the PR, or if it belongs to an external CI provider that cannot be rerun this way, treat it as failing outside the PR.
    - **Failing outside the PR** (already failing the same way on `<base>` or external infra): leave it out of this PR; ask the user if it is a required check blocking merge, otherwise disclose it in the report.
    - Stop watching (`unwatch_pull_request` in T3 Code) before handing back or asking a question.
-4. **Live GitHub gate check:** confirm on GitHub that the PR is open, mergeable, not draft or `WIP:`, auto-merge is off, required checks are green, and the remote head SHA matches the reviewed and validated commit. Check whether the base branch moved:
+4. **Live GitHub gate check:** confirm via `pull_request_read` (or `gh pr view`) that the PR is open, mergeable, not draft or `WIP:`, auto-merge is off, required checks are green, and the remote head SHA matches the reviewed and validated commit. Check whether the base branch moved:
    - If it now conflicts, run `git fetch <base-remote> <base>`, have Opus merge `<base-remote>/<base>` in, validate, re-check affected Goal Checklist items, run the Step 5 targeted fix check if the budget allows (else ask the user), and push.
    - If it is `BEHIND` without conflicts and branch protection requires an up-to-date branch, run `git fetch <base-remote> <base>`, merge `<base-remote>/<base>` in, validate, re-check affected Goal Checklist items, and push (no targeted fix check needed for a conflict-free merge).
 
@@ -98,7 +100,7 @@ Repeat this cycle after every push (including CI fixes and late base-branch upda
 
 If this session is already running on **Gemini Neon at high effort**, write the final report directly. Otherwise, delegate one read-only final-report task to `Gemini Neon` (`thought_level: "high"`) and return its output to the user **verbatim** without re-summarizing or rewriting it. If the host cannot run Gemini Neon, ask the user which substitute to use (or write the report directly if they prefer).
 
-Before handing notes to Gemini Neon, verify against the code that any item marked as a **Fix now** candidate is genuinely a few-line fix needing no decision; anything unverified or larger belongs in **Worth its own change**.
+Before handing notes to Gemini Neon, verify against the code that any item marked as a **Fix now** candidate is genuinely a few-line fix needing no decision; anything unverified or larger belongs in **Worth its own change**. In T3 Code, pull exact raw outputs from completed Opus and reviewer delegate threads with `t3_thread_read` (or pass their `childThreadId`s directly) so Gemini Neon reads uncompressed notes without lossy paraphrasing.
 
 Pass the Gemini Neon writer:
 - PR link, head SHA, readiness state (confirming open, unmerged, conflict-free, CI status, not draft/WIP), and the final Goal Checklist
