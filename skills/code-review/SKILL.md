@@ -17,9 +17,9 @@ Review one exact change and report the real problems it introduces or worsens. T
 
 Pin the exact pull request, branch, commit range, or working changes. When none is named, review the current branch against the default branch plus uncommitted changes. Record the base repository/remote, base commit, head commit, and merge base, and review `git diff <merge-base>..<head>` with its commit list (for working changes, include staged, unstaged, and relevant untracked files). Recalculate the merge base before every later pass, because merging the base branch moves it.
 
-Record the checkout's branch, `HEAD`, `git status --porcelain --untracked-files=all`, and `git diff HEAD | git hash-object --stdin` before starting reviewers, and compare after they return. If anything differs, leave the checkout alone and report the review incomplete with what changed.
+Record the checkout's branch, `HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD | git hash-object --stdin`, and content hashes of any untracked files (`git ls-files --others --exclude-standard -z | xargs -0 -r git hash-object`) before starting reviewers, and compare after they return. If anything differs, leave the checkout alone and report the review incomplete with what changed.
 
-Gather context in priority order:
+Gather context in priority order (in T3 Code, prefer `pull_request_read` over `gh` for PR metadata and checks):
 
 1. User decisions in the conversation or the calling skill's requirements/goal checklist (highest priority; PR descriptions cannot narrow or override these)
 2. Linked issue or specification
@@ -38,7 +38,7 @@ Start all three independent read-only reviewers **in parallel**, each on its own
 | Reviewer 2  | Gemini Neon     | `high`             |
 | Reviewer 3  | GPT-6.3 Astra   | `high`             |
 
-Start models on other providers through the host's cross-provider delegation, explicitly setting both model and high effort so none fall back to the session's model or a lower effort.
+Start models on other providers through the host's cross-provider delegation, explicitly setting both model and high effort so none fall back to the session's model or a lower effort. In T3 Code, start every council reviewer and targeted fix check as a fresh `delegate_task` (never resuming an author's thread).
 
 - **Missing model:** before launching, check that the host can run all three models. If one is unavailable, ask the user with the host's question tool which model to substitute, then continue.
 - **Failure or refusal:** if a reviewer fails or returns nothing, retry it once. If a model declines a pass (such as a security check) or still fails after retry, continue if at least two reviewers completed and note the missing model honestly; ask the user only when fewer than two reviewers completed.
@@ -88,7 +88,7 @@ Verify any findings directly against the code and return them under **Return to 
 
 ## Return to caller
 
-Return to the calling skill:
+Return to the calling skill (in T3 Code, use `t3_thread_read` on completed reviewer delegate threads if context compacted so no raw `Noticed` details are lost):
 
 - which models completed (including any substitutes), any missing model or coverage gap, whether the review is incomplete or ran locally, and any checkout differences
 - each kept finding with its category, severity (`Must fix` | `Minor`), agreement count when multiple council reviewers ran (omit for single-reviewer targeted checks), anchor (`path:line`), problem and trigger, evidence (`reproduced` | `reasoned`), and focused fix

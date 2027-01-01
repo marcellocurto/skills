@@ -17,7 +17,7 @@ Judge whether tests protect behavior that users or callers rely on, and recommen
 
 Pin the target test files, subsystem, or diff (`git diff <merge-base>..<head>` when auditing a PR or branch change) and identify the repository's required test commands and selection rules so you can verify whether these tests actually run.
 
-Before starting read-only reviewers, record the branch, `HEAD`, `git status --porcelain --untracked-files=all`, and `git diff HEAD | git hash-object --stdin`, and compare after they return. If anything differs, leave the checkout alone and report the audit incomplete with what changed.
+Before starting read-only reviewers, record the branch, `HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD | git hash-object --stdin`, and content hashes of any untracked files (`git ls-files --others --exclude-standard -z | xargs -0 -r git hash-object`). Compare after the reviewers return, and again after the read-only Gemini Neon report writer finishes. If anything differs, leave the checkout alone and report the audit incomplete with what changed.
 
 ## 2. Run the three-model council (standalone)
 
@@ -29,14 +29,14 @@ Start three independent read-only reviewers **in parallel**, each at high reason
 | Reviewer 2 | Gemini Neon     | `high`             |
 | Reviewer 3 | GPT-6.3 Astra   | `high`             |
 
-Use the host's cross-provider delegation for other providers, setting both model and high effort explicitly.
+Use the host's cross-provider delegation for other providers, setting both model and high effort explicitly. In T3 Code, launch each council reviewer as a fresh `delegate_task`.
 
 - **Large suites:** when a target spans many subsystems or too many test files to inspect thoroughly in one context, partition by subsystem and run the council per partition (or ask the user to narrow the scope first).
 - **Missing model:** check availability before starting; if one model is unavailable, ask the user with the host's question tool which substitute to use.
 - **Failure or refusal:** retry a failed reviewer once. If one still fails or declines, continue when at least two completed and disclose the gap; ask the user if fewer than two completed.
 - **No subagents on host:** run one thorough local pass against [RUBRIC.md](RUBRIC.md) and disclose that the audit was not independent.
 
-Give every reviewer the target files/diff, relevant requirements or PR intent, repository test commands and instructions, any caller sandbox/probe rules, and the full text of [RUBRIC.md](RUBRIC.md) unreworded. When auditing edits to this skill itself, pass the merge-base version of `RUBRIC.md` (or the trusted installed version if `RUBRIC.md` is new or renamed).
+Give every reviewer the target files/diff, relevant requirements or PR intent, repository test commands and instructions, any caller sandbox/probe rules, and the full text of [RUBRIC.md](RUBRIC.md) unreworded. When auditing edits to this skill itself, pass the merge-base version of `RUBRIC.md` from outside the checkout—or, if `RUBRIC.md` is new or renamed in the diff, fall back to the merge-base skill's equivalent review instructions (`SKILL.md`) or trusted installed copy so the change cannot direct its own audit.
 
 ## 3. Check coverage and verify leads
 
@@ -44,14 +44,14 @@ Wait for all reviewers to finish, then:
 
 - **Check coverage:** compare each completed reviewer's `Checked` file list against the target test files. Rerun a reviewer once for missed files; report remaining unread files as a coverage gap (material gaps leave the audit incomplete).
 - **Merge duplicates and shared causes**, noting cross-model agreement (`3/3`, `2/3`, `1/3` across completed models).
-- **Verify every lead directly in the code** rather than spawning a verifier pass. Drop findings that misread what a test asserts, ignore stronger nearby coverage, or recommend permanent tests for narrow directly proven fixes, static copy, styling, removals, or non-critical config.
-- **Keep raw `Noticed` items** (production bugs, dead production APIs kept only for tests, broken or silently skipped test config) separate from test classifications, discarding any that misread the code. Verify any **Fix now** `Noticed` candidate is genuinely a few-line fix needing no decision.
+- **Verify every lead directly in the code** rather than spawning a verifier pass. Drop findings that misread what a test asserts, ignore stronger nearby coverage, or fail `RUBRIC.md`'s `Add` rule (which respects repository testing rules). Keep newly introduced or worsened execution gaps (silently skipped or excluded tests) as `Fix` findings rather than `Noticed`.
+- **Keep raw `Noticed` items** (pre-existing production bugs, dead production APIs kept only for tests, or pre-existing broken/skipped test config) separate from test classifications, discarding any that misread the code. Verify any **Fix now** `Noticed` candidate is genuinely a few-line fix needing no decision.
 
 ## 4. Report (Gemini Neon, high effort)
 
 If this session is already running on **Gemini Neon at high effort**, write the report directly. Otherwise, delegate one read-only report-writing step to `Gemini Neon` (`thought_level: "high"`) and return its output **verbatim** without paraphrasing. If Gemini Neon is unavailable, ask the user which substitute to use (or write directly if they prefer).
 
-Pass Gemini Neon the scope, actual completed models (including substitutes), whether the required test command actually ran these tests, coverage limits, well-protected contracts, verified `Cut`/`Fix`/`Add` findings with agreement counts, and raw `Noticed` items. Write in plain complete sentences with no test-theory jargon, omitting empty sections, using **one continuous number sequence** across all actionable items so the user can reply with numbers:
+In T3 Code, if context compacted mid-run, use `t3_thread_read` on this thread and completed reviewer delegate threads to recover exact raw findings and `Noticed` notes rather than relying on a compacted summary; you may also pass completed reviewer `childThreadId`s directly so Gemini Neon reads them uncompressed. Pass Gemini Neon the scope, actual completed models (including substitutes), whether the required test command actually ran these tests, coverage limits, well-protected contracts, verified `Cut`/`Fix`/`Add` findings with agreement counts, and raw `Noticed` items. Write in plain complete sentences with no test-theory jargon, omitting empty sections, using **one continuous number sequence** across all actionable items so the user can reply with numbers:
 
 ```markdown
 **Verdict:** strong | good enough | mixed | under-tested | implementation-bound | mostly noise — one or two plain sentences on why.
@@ -87,10 +87,10 @@ End by confirming the audit left the checkout unchanged (or naming what differed
 
 Edit tests only after the user explicitly asks or picks items (such as `"do 1, 2, and 4"`).
 
-1. **Lock the approved checklist** of exact items to apply.
-2. **Delegate non-trivial test edits to `Claude Opus 5.6` (high effort)** (ask for a substitute if unavailable; trivial single-file cuts can be made directly if requested). Give Opus the approved checklist and these rules:
+1. **Lock the approved checklist** of exact items to apply (in T3 Code, use `t3_thread_read` on this thread if context compacted so you recover the exact numbered items).
+2. **Delegate non-trivial test edits to `Claude Opus 5.6` (high effort)** (ask for a substitute if unavailable; in T3 Code, resume an existing Opus editing thread with `t3_thread_send` on its `childThreadId` for follow-up edits; trivial single-file cuts can be made directly if requested). Give Opus the approved checklist and these rules:
    - Preserve tests that protect contracts; remove approved noise; rewrite weak tests around observable behavior; add only approved regression tests.
    - Change an expectation only when the requirement changed or the old test was shown to be wrong.
    - **Never hide a production bug:** if a corrected test exposes a production defect, leave the test failing and report it—test cleanup does not authorize production fixes or weakened expectations.
-   - Confirm fixed and added tests fail on the regression they claim (via a pre-fix check or disposable probe when practical; otherwise say why not) and run the relevant and required test suites afterward.
+   - Confirm fixed and added tests fail on the regression they claim (via a pre-fix check or a disposable copy outside the working tree **without `.git`**, keeping the test unchanged during the probe and deleting the copy afterward; say why if impractical) and run the relevant and required test suites afterward.
 3. **Verify every approved item** against the diff and test output before reporting. Report passed, failed, skipped, and unable-to-run checks separately, and never claim all tests pass when any were skipped or did not run.
