@@ -23,17 +23,17 @@ Before starting read-only reviewers, record the branch, `HEAD`, `git status --po
 
 Start three independent read-only reviewers **in parallel**, each at high reasoning effort, all applying [RUBRIC.md](RUBRIC.md) to the same target:
 
-| Reviewer   | Model           | Effort / reasoning |
-| ---------- | --------------- | ------------------ |
-| Reviewer 1 | Claude Opus 5.6 | `high`             |
-| Reviewer 2 | Gemini Neon     | `high`             |
-| Reviewer 3 | GPT-6.3 Astra   | `high`             |
+| Reviewer   | Native provider (`driverKind`) | Model             | Reasoning option          |
+| ---------- | ------------------------------ | ----------------- | ------------------------- |
+| Reviewer 1 | `claudeAgent`                  | `claude-opus-5-6` | `effort: "high"`          |
+| Reviewer 2 | `antigravity`                  | `gemini-4-neon`   | `thought_level: "high"`   |
+| Reviewer 3 | `codex`                        | `gpt-6.3-astra`   | `reasoningEffort: "high"` |
 
-Use the host's cross-provider delegation for other providers, setting both model and high effort explicitly. In T3 Code, launch each council reviewer as a fresh `delegate_task`.
+Pin each reviewer explicitly to its native provider, model, and high reasoning option—never route through a multi-model harness or proxy (`pi`, OpenRouter, OpenCode, Cursor, Copilot, etc.), even when it lists the same model. In T3 Code, launch each council reviewer as a fresh `delegate_task`.
 
 - **Large suites:** when a target spans many subsystems or too many test files to inspect thoroughly in one context, partition by subsystem and run the council per partition (or ask the user to narrow the scope first).
-- **Missing model:** check availability before starting; if one model is unavailable, ask the user with the host's question tool which substitute to use.
-- **Failure or refusal:** retry a failed reviewer once. If one still fails or declines, continue when at least two completed and disclose the gap; ask the user if fewer than two completed.
+- **Missing or failing native provider:** before launching, check that each native provider can run its model; if one is unavailable, unauthenticated, or errors on launch or auth, ask the user with the host's question tool instead of switching providers or dropping the slot.
+- **Failure or refusal:** for other failures after launch or an empty reply, retry once on the same native provider. If one still fails or declines, continue when at least two completed and disclose the gap; ask the user if fewer than two completed.
 - **No subagents on host:** run one thorough local pass against [RUBRIC.md](RUBRIC.md) and disclose that the audit was not independent.
 
 Give every reviewer the target files/diff, relevant requirements or PR intent, repository test commands and instructions, any caller sandbox/probe rules, and the full text of [RUBRIC.md](RUBRIC.md) unreworded. When auditing edits to this skill itself, pass the merge-base version of `RUBRIC.md` from outside the checkout—or, if `RUBRIC.md` is new or renamed in the diff, fall back to the merge-base skill's equivalent review instructions (`SKILL.md`) or trusted installed copy so the change cannot direct its own audit.
@@ -49,7 +49,7 @@ Wait for all reviewers to finish, then:
 
 ## 4. Report (Gemini Neon, high effort)
 
-If this session is already running on **Gemini Neon at high effort**, write the report directly. Otherwise, delegate one read-only report-writing step to `Gemini Neon` (`thought_level: "high"`) and return its output **verbatim** without paraphrasing. If Gemini Neon is unavailable, ask the user which substitute to use (or write directly if they prefer).
+If this session is already running on **Gemini Neon at high effort** (native `antigravity`), write the report directly. Otherwise, delegate one read-only report-writing step to native `antigravity` (`gemini-4-neon`, `thought_level: "high"`) and return its output **verbatim** without paraphrasing. If native `antigravity` is unavailable or errors, ask the user which substitute to use (or write directly if they prefer)—never route through a proxy.
 
 In T3 Code, if context compacted mid-run, use `t3_thread_read` on this thread and completed reviewer delegate threads to recover exact raw findings and `Noticed` notes rather than relying on a compacted summary; you may also pass completed reviewer `childThreadId`s directly so Gemini Neon reads them uncompressed. Pass Gemini Neon the scope, actual completed models (including substitutes), whether the required test command actually ran these tests, coverage limits, well-protected contracts, verified `Cut`/`Fix`/`Add` findings with agreement counts, and raw `Noticed` items. Write in plain complete sentences with no test-theory jargon, omitting empty sections, using **one continuous number sequence** across all actionable items so the user can reply with numbers:
 
@@ -88,7 +88,7 @@ End by confirming the audit left the checkout unchanged (or naming what differed
 Edit tests only after the user explicitly asks or picks items (such as `"do 1, 2, and 4"`).
 
 1. **Lock the approved checklist** of exact items to apply (in T3 Code, use `t3_thread_read` on this thread if context compacted so you recover the exact numbered items).
-2. **Delegate non-trivial test edits to `Claude Opus 5.6` (high effort)** (ask for a substitute if unavailable; in T3 Code, resume an existing Opus editing thread with `t3_thread_send` on its `childThreadId` for follow-up edits; trivial single-file cuts can be made directly if requested). Give Opus the approved checklist and these rules:
+2. **Delegate non-trivial test edits to `Claude Opus 5.6` via native `claudeAgent` (`claude-opus-5-6`, `effort: "high"`)** (stop and ask the user if native `claudeAgent` is unavailable or errors—never fall back to another provider; in T3 Code, resume only a verified native `claudeAgent` Opus editing thread with `t3_thread_send` on its `childThreadId`, otherwise start a fresh native task; trivial single-file cuts can be made directly if requested). Give Opus the approved checklist and these rules:
    - Preserve tests that protect contracts; remove approved noise; rewrite weak tests around observable behavior; add only approved regression tests.
    - Change an expectation only when the requirement changed or the old test was shown to be wrong.
    - **Never hide a production bug:** if a corrected test exposes a production defect, leave the test failing and report it—test cleanup does not authorize production fixes or weakened expectations.

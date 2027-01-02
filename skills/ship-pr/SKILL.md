@@ -9,14 +9,15 @@ Take a request or an open pull request to a reviewed, conflict-free PR ready for
 
 **Roles:**
 - **You (orchestrator):** own the user's goal from start to finish. Lock the acceptance checklist, verify the implementation against every item before and after review, run the `code-review` skill, enforce the fix bar and scope-creep guard, and confirm live GitHub readiness.
-- **Implementation agent (`Claude Opus 5.6`, high effort):** builds the change using the `implement-to-pr` skill and makes every code fix. Keeping authorship separate keeps your context on the user's goal and lets you judge findings without defending the code.
+- **Implementation agent (`Claude Opus 5.6` on native `claudeAgent`, high effort):** builds the change using the `implement-to-pr` skill and makes every code fix. Keeping authorship separate keeps your context on the user's goal and lets you judge findings without defending the code.
 - **Review (`code-review` skill):** reviews the pinned change independently for another skill and runs targeted fix checks when needed.
-- **Final writer (`Gemini Neon`, high effort):** writes the final handback report and **Noticed, not done** list from the raw inputs.
+- **Final writer (`Gemini Neon` on native `antigravity`, high effort):** writes the final handback report and **Noticed, not done** list from the raw inputs.
 
 ## Permissions and guardrails
 
 - **Allowed:** create a branch, commit, push without force, merge the base branch to resolve conflicts, open/edit the PR, and run direct proof checks (running the app, browser checks, temporary repro scripts) without asking first.
 - **Never merge,** enable auto-merge, enter a merge queue, push to the default branch, force-push, or delegate merging. When taking over an open PR, disable existing auto-merge and remove it from any merge queue before starting.
+- **Native providers only:** run every delegated model on its native provider/driver—never through a multi-model harness or proxy (`pi`, OpenRouter, OpenCode, Cursor, Copilot, etc.), even if it lists the same model. If a required native provider is unavailable, unauthenticated, or errors, stop and ask the user instead of switching providers. Resume only verified native threads; otherwise start a fresh native task.
 - **Credentials:** cite a committed credential only by its file and line; never copy its value into any brief, PR description, or report.
 
 ## 1. Lock the Goal Checklist
@@ -27,7 +28,7 @@ For an open PR the user names: check it out with `gh pr checkout` (record the ba
 
 ## 2. Build and prove (Opus 5.6, high effort)
 
-**New work:** start the implementation agent on `Claude Opus 5.6` at high effort (through the host's cross-provider delegation when running on another provider; ask the user for a substitute if Opus 5.6 is unavailable). Give it the Goal Checklist and instruct it to:
+**New work:** start the implementation agent on `Claude Opus 5.6` via native `claudeAgent` (`claude-opus-5-6`, `effort: "high"`; stop and ask the user if native `claudeAgent` is unavailable or errors—never fall back to another provider). Give it the Goal Checklist and instruct it to:
 
 1. Follow the `implement-to-pr` skill through opening a ready-for-review PR (never a draft).
 2. For larger or multi-subsystem tasks (roughly more than five checklist items or spanning multiple layers), map its plan against the Goal Checklist before editing so nothing is dropped.
@@ -35,7 +36,7 @@ For an open PR the user names: check it out with `gh pr checkout` (record the ba
 4. Return an **item-by-item checklist status with proof**, plus **raw, uncompressed** out-of-scope **Noticed** notes it encountered (skip polishing them into a final report; Gemini Neon writes the final list).
 5. Return any ambiguous product, design, or policy question instead of guessing. Answer from the conversation or ask the user with the host's question tool, update the Goal Checklist with any requirement decision, and continue the same Opus agent (in T3 Code, use `t3_thread_send` on its `childThreadId`).
 
-**Existing local work, no PR yet:** still delegate to `Claude Opus 5.6` at high effort—never skip the implementer. Explicitly name which existing local commits and uncommitted changes are **in scope** (so the `implement-to-pr` and `create-pull-request` skills own and commit them instead of stopping on unclear ownership). Instruct Opus to inspect the current diff against the Goal Checklist first (skipping upfront planning for parts already built), finish or tighten anything missing or rough, directly prove every checklist item, and open the ready-for-review PR.
+**Existing local work, no PR yet:** still delegate to `Claude Opus 5.6` via native `claudeAgent` at high effort—never skip the implementer. Explicitly name which existing local commits and uncommitted changes are **in scope** (so the `implement-to-pr` and `create-pull-request` skills own and commit them instead of stopping on unclear ownership). Instruct Opus to inspect the current diff against the Goal Checklist first (skipping upfront planning for parts already built), finish or tighten anything missing or rough, directly prove every checklist item, and open the ready-for-review PR.
 
 **Orchestrator Goal Audit (mandatory before review, for new work, existing local work, and open PRs):** inspect the diff, validation output (or recorded PR verification for an open PR), and screenshots against **every item** on the Goal Checklist yourself. Do not rubber-stamp an open PR. Distinguish missing or half-done implementation from checks that cannot run in this environment: send Opus to finish missing work or runnable proof before starting review (committing and validating its changes on the branch before Step 3 pins the head), and record genuinely unavailable checks for the final report instead of looping on them.
 
@@ -98,7 +99,7 @@ Repeat this cycle after every push (including CI fixes and late base-branch upda
 
 ## 6. Final report and Noticed, not done (Gemini Neon, high effort)
 
-If this session is already running on **Gemini Neon at high effort**, write the final report directly. Otherwise, delegate one read-only final-report task to `Gemini Neon` (`thought_level: "high"`) and return its output to the user **verbatim** without re-summarizing or rewriting it. If the host cannot run Gemini Neon, ask the user which substitute to use (or write the report directly if they prefer).
+If this session is already running on **Gemini Neon at high effort** (native `antigravity`), write the final report directly. Otherwise, delegate one read-only final-report task to native `antigravity` (`gemini-4-neon`, `thought_level: "high"`) and return its output to the user **verbatim** without re-summarizing or rewriting it. If native `antigravity` is unavailable or errors, ask the user which substitute to use (or write the report directly if they prefer)—never route through a proxy.
 
 Before handing notes to Gemini Neon, verify against the code that any item marked as a **Fix now** candidate is genuinely a few-line fix needing no decision; anything unverified or larger belongs in **Worth its own change**. In T3 Code, pull exact raw outputs from completed Opus and reviewer delegate threads with `t3_thread_read` (or pass their `childThreadId`s directly) so Gemini Neon reads uncompressed notes without lossy paraphrasing.
 
