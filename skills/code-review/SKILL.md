@@ -32,16 +32,16 @@ If there are no explicit requirements, review against the change's evident purpo
 
 Start all three independent read-only reviewers **in parallel**, each on its own model at high reasoning effort, all reviewing the full change against the same unified [RUBRIC.md](RUBRIC.md):
 
-| Reviewer    | Model           | Effort / reasoning |
-| ----------- | --------------- | ------------------ |
-| Reviewer 1  | Claude Opus 5.6 | `high`             |
-| Reviewer 2  | Gemini Neon     | `high`             |
-| Reviewer 3  | GPT-6.3 Astra   | `high`             |
+| Reviewer   | Native provider (`driverKind`) | Model             | Reasoning option          |
+| ---------- | ------------------------------ | ----------------- | ------------------------- |
+| Reviewer 1 | `claudeAgent`                  | `claude-opus-5-6` | `effort: "high"`          |
+| Reviewer 2 | `antigravity`                  | `gemini-4-neon`   | `thought_level: "high"`   |
+| Reviewer 3 | `codex`                        | `gpt-6.3-astra`   | `reasoningEffort: "high"` |
 
-Start models on other providers through the host's cross-provider delegation, explicitly setting both model and high effort so none fall back to the session's model or a lower effort. In T3 Code, start every council reviewer and targeted fix check as a fresh `delegate_task` (never resuming an author's thread).
+Pin each reviewer explicitly to its native provider, model, and high reasoning option so none fall back to the session's model, a lower effort, or a multi-model harness or proxy (`pi`, OpenRouter, OpenCode, Cursor, Copilot, etc.), even when it lists the same model. In T3 Code, start every council reviewer and targeted fix check as a fresh `delegate_task` (never resuming an author's thread).
 
-- **Missing model:** before launching, check that the host can run all three models. If one is unavailable, ask the user with the host's question tool which model to substitute, then continue.
-- **Failure or refusal:** if a reviewer fails or returns nothing, retry it once. If a model declines a pass (such as a security check) or still fails after retry, continue if at least two reviewers completed and note the missing model honestly; ask the user only when fewer than two reviewers completed.
+- **Missing or failing native provider:** before launching, check that each native provider can run its model. If one is unavailable, unauthenticated, or errors on launch or auth, ask the user with the host's question tool instead of switching providers or dropping the slot.
+- **Failure or refusal:** for other failures after launch or an empty reply, retry once on the same native provider. If a model declines a pass (such as a security check) or still fails after retry, continue if at least two reviewers completed and note the missing model honestly; ask the user only when fewer than two reviewers completed.
 - **No subagents on host:** run one thorough local pass against [RUBRIC.md](RUBRIC.md) and state clearly that the review was not independent.
 
 ### Reviewer brief
@@ -74,7 +74,7 @@ Finding nothing material is a valid result. Do not invent minor observations to 
 
 ## Targeted fix check
 
-When a calling skill asks to verify committed fixes or a conflict-resolving merge, start **one** independent read-only reviewer at high effort on a model that did not write the fixes (Gemini Neon or GPT-6.3 Astra when Opus wrote the fixes). Give it:
+When a calling skill asks to verify committed fixes or a conflict-resolving merge, start **one** independent read-only reviewer on a native provider from the council table that did not write the fixes (native `antigravity` / `gemini-4-neon` or native `codex` / `gpt-6.3-astra` when Opus wrote the fixes). Give it:
 
 - the diff since the last reviewed commit (`git log -p --no-merges <commit>..HEAD ^<base-ref>` using the pinned base remote/commit, plus `git show --remerge-diff <merge>` when a base merge is included)
 - the findings those commits address and what was changed for each
